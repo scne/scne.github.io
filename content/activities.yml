@@ -38,7 +38,8 @@ teaching:
     level: Bachelor, taught in Italian
     org: Politecnico di Bari
   - course: MLOps, building machine learning pipelines
-    level: Short master (Master universitario di I livello)
+    level: Short master (Master universitario di I livello), taught in Italian
+    org: Politecnico di Bari
 
 service:
   - group: Challenges and workshops
