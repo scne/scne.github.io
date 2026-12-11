@@ -18,7 +18,7 @@ nav:
   - {label: CV, href: "/cv/"}
 
 # --- AI transparency (EU AI Act, Article 50) --------------------------------
-# These fields drive the notice in the footer and the "AI and privacy" page.
+# These fields drive the notice in the footer and the "AI transparency" page.
 ai:
   # A generative AI assistant produced the layout, the code and a first draft
   # of the texts.

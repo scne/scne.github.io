@@ -5,14 +5,14 @@
 positions:
   - role: Associate Professor
     org: Università eCampus
-    start: 2026
+    start: 2026-10
     end:
 
   - role: Assistant Professor (RTDa)
     org: Politecnico di Bari
     detail: Department of Electrical and Information Engineering, SisInfLab.
-    start:            # TODO: add the year you started
-    end: 2026
+    start: 2023-12
+    end: 2026-10
 
   - role: Applied Science Intern
     org: Amazon

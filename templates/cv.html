@@ -98,7 +98,8 @@
   <h2 id="cv-teaching">Teaching</h2>
   <ul class="cv__list">
     {% for item in activities.teaching %}
-    <li>{{ item.course }}. {{ item.level }}{% if item.org %}, {{ item.org }}{% endif %}.</li>
+    {% set meta = [item.level, item.org]|select|join(", ") %}
+    <li>{{ item.course }}{% if meta %}. {{ meta }}{% endif %}.</li>
     {% endfor %}
   </ul>
 </section>

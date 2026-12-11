@@ -26,10 +26,12 @@ software:
     url: https://github.com/sisinflab/DataRec
     paper: 10.1145/3726302.3730320
 
-# TODO: check this list and add institution and academic year where useful.
+# "level" and "org" are optional.
 teaching:
   - course: Fundamentals of Computer Science
     level: Bachelor, taught in English
+    org: Università eCampus
+  - course: Machine Learning and Deep Learning
     org: Università eCampus
   - course: Algorithms and Data Structures in Java
     level: Bachelor
@@ -70,8 +72,10 @@ service:
         role: Co-presenter
         when: 2021
 
-# TODO: add a one-line description, funder and years for each project.
+# TODO: add a one-line description ("summary"), funder and years where useful.
 projects:
+  - name: Research contract with Natuzzi
+    role: Scientific lead
   - name: APOLLON
     role: Local research unit lead
   - name: P+ARTS
