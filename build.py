@@ -293,6 +293,8 @@ def load_news():
             drafts += 1
             continue
         slug = slugify(re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)) or slugify(str(meta["title"]))
+        if not slug:
+            raise ContentError(f"{where}: the filename or title must contain letters a-z or digits to form a news address.")
         posts.append({
             "title": str(meta["title"]),
             "summary": str(meta.get("summary") or "").strip(),
