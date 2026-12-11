@@ -118,16 +118,16 @@ This is a practical checklist, not legal advice.
 content/      the data (YAML) and the news posts (Markdown)
 templates/    Jinja2 templates, one per page
 static/       CSS, a little JavaScript, fonts, images
-tools/        optional helpers (publication sync, share image)
+tools/        optional helper (publication sync)
 build.py      content + templates + static -> _site/
 ```
 
 Design notes: the Libertinus family (the typefaces of ACM proceedings) for all
 text, and the viridis colour scale reserved for one job, showing time. Each
-dot on the card is a publication, coloured by year.
+dot on the publications page is a publication, coloured by year.
 
-`tools/make_card_image.py` regenerates `static/img/card.png`, the preview
-image used when the site is shared. It is optional and needs Playwright.
+`static/img/card.png` is the preview image shown when the site is shared on
+LinkedIn, Slack and similar. Replace the file to change it.
 
 ## Credits
 

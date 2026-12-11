@@ -166,11 +166,13 @@
   venue: arXiv
   doi: 10.48550/arxiv.2608.23302
 
+# Accepted at NeurIPS 2026; the DOI still points to the arXiv version.
 - title: "Do Composed Image Retrieval Benchmarks Require Multimodal Composition?"
   authors: [Matteo Attimonelli, Alessandro De Bellis, Aryo Pradipta Gema, Rohit Saxena, Monica Sekoyan, Wai-Chung Kwan, Claudio Pomo, Alessandro Suglia, Dietmar Jannach, Tommaso Di Noia, Pasquale Minervini]
   year: 2026
-  type: preprint
-  venue: arXiv
+  type: conference
+  venue: Conference on Neural Information Processing Systems, Evaluations and Datasets Track
+  short: NeurIPS 2026
   doi: 10.48550/arxiv.2605.14787
 
 # ---------------------------------------------------------------- 2025 ----

@@ -10,7 +10,7 @@
   <div>
     <h1>{{ profile.name }}</h1>
     <p class="lede">{{ profile.role }}, {{ profile.affiliation.name }}</p>
-    <p class="cv__contact">
+    <p class="linkrow">
       <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
       <a href="{{ site.url }}/">{{ site.url|replace("https://", "") }}</a>
       {% if profile.orcid %}<span>ORCID {{ profile.orcid }}</span>{% endif %}

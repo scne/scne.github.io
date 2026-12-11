@@ -25,7 +25,6 @@ import unicodedata
 from pathlib import Path
 
 import markdown
-import segno
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from markupsafe import Markup
@@ -56,7 +55,7 @@ VIRIDIS = [
     "#22A884", "#44BF70", "#7AD151", "#BDDF26", "#FDE725",
 ]
 # Years are mapped onto the upper part of the scale so that even the earliest
-# year stays visible on the dark card.
+# year stays visible on the dark panel of the plot.
 VIRIDIS_FLOOR = 0.30
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
@@ -391,12 +390,6 @@ def json_ld(profile, site) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
 
 
-def qr_svg(url: str) -> str:
-    code = segno.make(url, error="m")
-    return code.svg_inline(scale=1, border=2, dark="#2E0A3F", light="#FFFFFF",
-                           omitsize=True, svgclass="qr", lineclass=None)
-
-
 def robots_txt(site) -> str:
     ai = site["ai"]
     lines = ["User-agent: *", "Allow: /", ""]
@@ -509,7 +502,6 @@ def build() -> list[str]:
         "by_type": by_type,
         "pub_types": [{"type": g["type"], "label": g["chip"], "count": len(g["pubs"])} for g in by_type],
         "plot": plot,
-        "qr": Markup(qr_svg(site["url"] + "/")),
         "json_ld": Markup(json_ld(profile, site)),
         "today": today,
         "today_long": f"{today.day} {MONTHS[today.month - 1]} {today.year}",
