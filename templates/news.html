@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}News, {{ profile.name }}{% endblock %}
+{% block description %}News from {{ profile.name }}: papers, software and events.{% endblock %}
+
+{% block main %}
+<header class="page-head">
+  <h1>News</h1>
+  <p class="lede">
+    Papers, software and events, newest first.
+    {% if news %}<a href="/news/feed.xml">Follow the feed</a>.{% endif %}
+  </p>
+</header>
+
+{% for group in news_years %}
+<section class="section section--year" aria-labelledby="n{{ group.year }}">
+  <h2 id="n{{ group.year }}">{{ group.year }}</h2>
+  <ol class="timeline">
+    {% for post in group.posts %}
+    <li>
+      <p class="timeline__when"><time datetime="{{ post.date.isoformat() }}">{{ post.date_short }}</time></p>
+      <div>
+        <h3 class="timeline__what"><a href="{{ post.path }}">{{ post.title }}</a></h3>
+        {% if post.summary %}<p class="timeline__detail">{{ post.summary }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% else %}
+<p class="empty">No news yet.</p>
+{% endfor %}
+{% endblock %}

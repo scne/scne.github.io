@@ -13,18 +13,38 @@ No theme, no framework, no JavaScript dependencies. One Python script turns
 | Name, role, bio, links, interests      | `content/profile.yml`       |
 | Positions, education, qualifications   | `content/experience.yml`    |
 | Publications                           | `content/publications.yml`  |
+| News posts                             | `content/news/*.md`         |
 | Software, teaching, service, projects  | `content/activities.yml`    |
 | Site address, menu, AI and TDM policy  | `content/site.yml`          |
 
 Commit and push to `master`. The site rebuilds in about a minute.
 
-The same data feeds the home page, `/publications/`, `/cv/` (print it to get a
-PDF), the vCard behind "Save contact", `publications.bib` and the structured
-data read by search engines. Lines marked `TODO` in the YAML files are the
+The same data feeds the home page, `/publications/`, `/news/`, `/cv/` (print
+it to get a PDF), the vCard behind "Save contact", `publications.bib` and the
+structured data read by search engines. Lines marked `TODO` in the YAML files are the
 places where a detail is still missing.
 
 To add a portrait, put a square image in `static/img/` and set
 `photo: /img/your-file.jpg` in `content/profile.yml`.
+
+## Write a news post
+
+Add a Markdown file to `content/news/`, named `YYYY-MM-DD-short-title.md`:
+
+```
+---
+title: Paper accepted at RecSys
+date: 2027-07-01
+summary: One sentence shown in the news list and in the feed.
+---
+
+The text of the post, in Markdown. Links, lists and images work.
+```
+
+The post appears on `/news/`, in the feed at `/news/feed.xml`, and the three
+latest ones on the home page. Add `draft: true` to the header to keep a post
+off the site until it is ready, for example while you are still checking a
+text that was drafted with AI.
 
 ## Preview on your computer
 
@@ -95,7 +115,7 @@ This is a practical checklist, not legal advice.
 ## How it is put together
 
 ```
-content/      the data (YAML)
+content/      the data (YAML) and the news posts (Markdown)
 templates/    Jinja2 templates, one per page
 static/       CSS, a little JavaScript, fonts, images
 tools/        optional helpers (publication sync, share image)

@@ -10,6 +10,7 @@ description: >-
 
 nav:
   - {label: About, href: "/#about"}
+  - {label: News, href: "/news/"}
   - {label: Publications, href: "/publications/"}
   - {label: Software, href: "/#software"}
   - {label: Experience, href: "/#experience"}
