@@ -282,6 +282,8 @@ def load_news():
             meta = yaml.safe_load(match.group(1)) or {}
         except yaml.YAMLError as exc:
             raise ContentError(f"{where}: the header is not valid YAML:\n{exc}") from exc
+        if not isinstance(meta, dict):
+            raise ContentError(f"{where}: the header must be a YAML mapping with title, date and summary fields.")
         if not meta.get("title"):
             raise ContentError(f"{where}: the header needs a 'title'.")
         day = meta.get("date")
