@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}AI and privacy, {{ profile.name }}{% endblock %}
+{% block description %}How artificial intelligence was used to make this site, what the site does with your data, and how AI systems may use its content.{% endblock %}
+
+{% block main %}
+<header class="page-head">
+  <h1>AI and privacy</h1>
+  <p class="lede">
+    How artificial intelligence was used to make this site, and what the site does with your data.
+    The short version: nothing happens behind your back.
+  </p>
+</header>
+
+<section class="section" aria-labelledby="ai-here">
+  <h2 id="ai-here">AI on this site</h2>
+  <div class="prose">
+    <p>
+      No AI system runs on this site. There is no chatbot, no recommender, no personalisation and no
+      profiling. There is no emotion recognition and no biometric categorisation. Every page is a static
+      file, and every visitor sees the same content.
+    </p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="ai-made">
+  <h2 id="ai-made">How it was made</h2>
+  <div class="prose">
+    {% if site.ai.assisted %}
+    <p>
+      The layout, the code and a first draft of the texts were produced with a generative AI assistant,
+      {{ site.ai.tool }}, in {{ site.ai.assisted_on }}.
+    </p>
+    {% if site.ai.reviewed_on %}
+    <p>
+      I read and corrected every page on {{ reviewed_long }}. I hold editorial responsibility for
+      everything published here.
+    </p>
+    {% else %}
+    <p class="callout">
+      I have not finished reviewing the AI-drafted texts yet. Until this notice changes, please treat
+      the texts on this site as AI-generated.
+    </p>
+    {% endif %}
+    {% else %}
+    <p>The texts on this site were written by me, without generative AI.</p>
+    {% endif %}
+    <p>
+      The publication list is imported from <a href="https://openalex.org">OpenAlex</a>, an open
+      bibliographic database, so an occasional record may be incomplete. The DOI link on each entry leads
+      to the version of record.
+    </p>
+    {% if site.ai.synthetic_media %}
+    <p>
+      Some photos, audio or video on this site are AI-generated or AI-edited. Each one is labelled where
+      it appears.
+    </p>
+    {% else %}
+    <p>
+      There are no deepfakes here: no AI-generated or AI-edited photo, audio or video of people, places
+      or events. The few graphics on the site, such as the icon and the publication plot, are drawn by
+      code from the publication data.
+    </p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="ai-why">
+  <h2 id="ai-why">Why this notice</h2>
+  <div class="prose">
+    <p>
+      Article 50 of the EU Artificial Intelligence Act
+      (<a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">Regulation (EU) 2024/1689</a>) sets
+      transparency duties that apply from 2 August 2026: tell people when they are interacting with an AI
+      system, label deepfakes, and disclose AI-generated text on matters of public interest unless a person
+      has reviewed it and takes editorial responsibility.
+    </p>
+    <p>
+      A personal page like this one sits outside most of those cases. I publish the notice anyway: I work
+      on responsible AI, and I prefer to say plainly how things are made.
+    </p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="ai-use">
+  <h2 id="ai-use">Use by AI systems</h2>
+  <div class="prose">
+    {% if site.ai.reserve_tdm_rights %}
+    <p>
+      I reserve text-and-data-mining rights on this site under Article 4(3) of Directive (EU) 2019/790.
+      In practice, search engines are welcome, but the content may not be used to train AI models without
+      my permission.
+    </p>
+    <p>
+      The reservation is published in machine-readable form in
+      <a href="/.well-known/tdmrep.json">tdmrep.json</a>, in a meta tag on every page and in
+      <a href="/robots.txt">robots.txt</a>.
+    </p>
+    {% else %}
+    <p>
+      You are welcome to read, index and cite this site. I have not reserved text-and-data-mining rights,
+      so AI systems may use these pages too.
+    </p>
+    <p>
+      This choice is published in machine-readable form in
+      <a href="/.well-known/tdmrep.json">tdmrep.json</a> and in <a href="/robots.txt">robots.txt</a>.
+      It covers this site only. The papers linked from it remain under the licences of their publishers.
+    </p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="privacy">
+  <h2 id="privacy">Privacy</h2>
+  <div class="prose">
+    <p>
+      This site sets no cookies and runs no analytics. Fonts, styles and scripts are served by the site
+      itself, so opening a page contacts no third party.
+    </p>
+    <p>
+      If you switch between the light and dark theme, your choice is saved in your browser. It never
+      leaves your device.
+    </p>
+    <p>
+      The site is hosted on GitHub Pages. Like any web host, GitHub may log technical data such as your
+      IP address. See the
+      <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.
+    </p>
+    <p>
+      Links to publishers, Google Scholar, LinkedIn and other sites are plain links. Those sites apply
+      their own policies once you follow them.
+    </p>
+    <p>
+      For any question about personal data, write to
+      <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>.
+    </p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="a11y">
+  <h2 id="a11y">Accessibility</h2>
+  <div class="prose">
+    <p>
+      The site aims to meet WCAG 2.2 level AA. It works with a keyboard and with screen readers, respects
+      reduced-motion settings and keeps text contrast high. If something does not work for you, please
+      <a href="mailto:{{ profile.email }}">tell me</a>.
+    </p>
+    <p class="fine">This notice was last updated on {{ today_long }}.</p>
+  </div>
+</section>
+{% endblock %}

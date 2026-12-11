@@ -1,0 +1,55 @@
+# Site-wide settings. Everything on the site is generated from the files in
+# this folder: edit, commit, push, and the site rebuilds itself.
+
+url: https://scne.github.io
+language: en
+description: >-
+  Claudio Pomo, Associate Professor at Università eCampus. Research on
+  recommender systems: reproducible evaluation, graph and multimodal models,
+  responsible personalisation.
+
+nav:
+  - {label: About, href: "/#about"}
+  - {label: Publications, href: "/publications/"}
+  - {label: Software, href: "/#software"}
+  - {label: Experience, href: "/#experience"}
+  - {label: Teaching, href: "/#teaching"}
+  - {label: Service, href: "/#service"}
+  - {label: CV, href: "/cv/"}
+
+# --- AI transparency (EU AI Act, Article 50) --------------------------------
+# These fields drive the notice in the footer and the "AI and privacy" page.
+ai:
+  # A generative AI assistant produced the layout, the code and a first draft
+  # of the texts.
+  assisted: true
+  tool: Claude (Anthropic)
+  assisted_on: December 2026
+
+  # Set this to the date (YYYY-MM-DD) on which YOU read and corrected every
+  # page. Until then the site says "author review pending". Once set, it says
+  # the content was reviewed by you and that you hold editorial responsibility.
+  # Update it whenever AI drafts new text for the site.
+  reviewed_on: null
+
+  # true if any photo, audio or video on the site is AI-generated or
+  # AI-edited (a "deepfake" in the words of the AI Act). Keep false while the
+  # portrait is a real photograph, and label any such item where it appears.
+  synthetic_media: false
+
+  # Text-and-data-mining opt-out (Directive (EU) 2019/790, Art. 4(3)), the
+  # machine-readable reservation that AI model providers must respect under
+  # AI Act Art. 53(1)(c).
+  #   false = no reservation: search engines and AI systems may read and learn
+  #           from this site (best for visibility).
+  #   true  = rights reserved: adds the TDMRep signals and tells the AI
+  #           training crawlers listed below to stay out via robots.txt.
+  reserve_tdm_rights: false
+  training_crawlers:
+    - GPTBot
+    - ClaudeBot
+    - Google-Extended
+    - Applebot-Extended
+    - CCBot
+    - Bytespider
+    - Meta-ExternalAgent

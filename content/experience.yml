@@ -1,0 +1,78 @@
+# Positions, education and qualifications, newest first.
+# "start" and "end" are years (or "YYYY-MM"); leave "end" empty for current
+# roles. Each entry needs at least one of the two.
+
+positions:
+  - role: Associate Professor
+    org: Università eCampus
+    start: 2026
+    end:
+
+  - role: Assistant Professor (RTDa)
+    org: Politecnico di Bari
+    detail: Department of Electrical and Information Engineering, SisInfLab.
+    start:            # TODO: add the year you started
+    end: 2026
+
+  - role: Applied Science Intern
+    org: Amazon
+    place: Edinburgh, UK
+    detail: Personalization team. Explainable recommendation.
+    start: 2023-05
+    end: 2023-10
+
+industry:
+  - role: Software Engineer
+    org: Stasbranger
+    detail: Full-stack development with Java EE and Spring, CI/CD, Docker.
+    start: 2010
+    end: 2018
+
+  - role: Data Analyst and Full-Stack Developer
+    org: SisInfLab, Politecnico di Bari
+    detail: Ontology design, data mapping and SPARQL-based web applications.
+    start: 2017
+    end: 2017
+
+  - role: Mobile and Full-Stack Developer
+    org: DiCanio
+    detail: Android apps, back-end services and infrastructure.
+    start: 2014
+    end: 2017
+
+  - role: Software Engineer and Mobile Developer
+    org: Daiichi Sankyo Italy, with WeMe Studio
+    detail: Design and development of the 432Hearts Android app and its content platform.
+    start: 2015
+    end: 2015
+
+  - role: Full-Stack Developer
+    org: SisInfLab, Politecnico di Bari
+    detail: Semantic web applications with Apache Jena, D2RQ and AngularJS.
+    start: 2014
+    end: 2014
+
+education:
+  - title: PhD in Electrical and Information Engineering (Doctor Europaeus)
+    org: Politecnico di Bari
+    detail: >-
+      Thesis "Towards Responsible AI in Recommender Systems". Supervisors
+      Tommaso Di Noia and Francesco Maria Donini.
+    year: 2023
+
+  - title: MSc in Computer Science
+    org: Politecnico di Bari
+    year: 2018        # TODO: confirm (the old CV said "expected")
+
+  - title: Visiting student
+    org: Delft University of Technology
+    year: 2018
+
+  - title: BSc in Computer Engineering
+    org: Politecnico di Bari
+    year: 2016
+
+qualifications:
+  - title: Italian National Scientific Qualification (ASN) as Associate Professor
+    detail: Sector 09/H1, Information Processing Systems.
+    year: 2025

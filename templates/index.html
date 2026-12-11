@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% from "macros.html" import pub_item, dotplot %}
+
+{% block title %}{{ profile.name }}, {{ profile.role }} at {{ profile.affiliation.name }}{% endblock %}
+
+{% block head %}
+  <script type="application/ld+json">
+{{ json_ld }}
+  </script>
+{% endblock %}
+
+{% block main %}
+<section class="card" aria-labelledby="name">
+  <div class="card__id">
+    {% if profile.photo %}
+    <img class="card__photo" src="{{ profile.photo }}" alt="Portrait of {{ profile.name }}" width="112" height="112">
+    {% endif %}
+    <h1 id="name">{{ profile.name }}</h1>
+    <p class="card__role">
+      {{ profile.role }},
+      {% if profile.affiliation.url %}<a href="{{ profile.affiliation.url }}">{{ profile.affiliation.name }}</a>{% else %}{{ profile.affiliation.name }}{% endif %}
+    </p>
+    <p class="card__tagline">{{ profile.tagline }}</p>
+
+    <p class="card__mail"><a href="mailto:{{ profile.email }}">{{ profile.email }}</a></p>
+    <ul class="card__actions">
+      <li><a class="btn btn--solid" href="/{{ vcard_file }}" download>Save contact</a></li>
+      <li><a class="btn" href="/cv/">View CV</a></li>
+    </ul>
+    <ul class="card__links" aria-label="Profiles">
+      {% for link in profile.links %}
+      <li><a href="{{ link.url }}" rel="me">{{ link.label }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <figure class="card__qr">
+    {{ qr }}
+    <figcaption>Scan to open this card on your phone</figcaption>
+  </figure>
+
+  <a class="card__plot" href="/publications/">
+    {{ dotplot(plot) }}
+    <span class="card__plotnote">
+      <span>{{ pubs|length }} publications since {{ plot.first }}, one dot each. Filled dots are journal and conference papers.</span>
+      <span class="card__plotlink">Browse all publications</span>
+    </span>
+  </a>
+</section>
+
+<section class="section" id="about" aria-labelledby="about-h">
+  <h2 id="about-h">About</h2>
+  <div class="prose">
+    {% for paragraph in profile.bio %}
+    <p>{{ paragraph }}</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" id="research" aria-labelledby="research-h">
+  <h2 id="research-h">Research interests</h2>
+  <dl class="pairs">
+    {% for item in profile.interests %}
+    <div>
+      <dt>{{ item.name }}</dt>
+      <dd>{{ item.note }}</dd>
+    </div>
+    {% endfor %}
+  </dl>
+</section>
+
+<section class="section" id="publications" aria-labelledby="pubs-h">
+  <h2 id="pubs-h">Selected publications</h2>
+  <div>
+    <ul class="pubs">
+      {% for pub in selected %}
+      {{ pub_item(pub, level=3, year=true) }}
+      {% endfor %}
+    </ul>
+    <p class="more"><a class="btn btn--line" href="/publications/">All {{ pubs|length }} publications</a></p>
+  </div>
+</section>
+
+<section class="section" id="software" aria-labelledby="software-h">
+  <h2 id="software-h">Software</h2>
+  <ul class="rows">
+    {% for tool in activities.software %}
+    <li class="row">
+      <h3 class="row__title"><a href="{{ tool.url }}">{{ tool.name }}</a></h3>
+      <p class="row__meta">{{ tool.role }}</p>
+      <p class="row__text">{{ tool.summary }}</p>
+      <p class="row__links">
+        <a href="{{ tool.url }}" aria-label="{{ tool.name }} on GitHub">GitHub</a>
+        {% if tool.paper_pub %}<a href="{{ tool.paper_pub.href }}" aria-label="Paper about {{ tool.name }}">Paper{% if tool.paper_pub.short %} ({{ tool.paper_pub.short }}){% endif %}</a>{% endif %}
+      </p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section" id="experience" aria-labelledby="experience-h">
+  <h2 id="experience-h">Experience</h2>
+  <div class="stack">
+    <ol class="timeline">
+      {% for job in experience.positions %}
+      <li>
+        <p class="timeline__when">{{ job.period }}</p>
+        <div>
+          <h3 class="timeline__what">{{ job.role }}</h3>
+          <p class="timeline__where">{{ job.org }}{% if job.place %}, {{ job.place }}{% endif %}</p>
+          {% if job.detail %}<p class="timeline__detail">{{ job.detail }}</p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+
+    {% if experience.qualifications %}
+    <h3 class="sub">Qualifications</h3>
+    <ol class="timeline">
+      {% for item in experience.qualifications %}
+      <li>
+        <p class="timeline__when">{{ item.year }}</p>
+        <div>
+          <h4 class="timeline__what">{{ item.title }}</h4>
+          {% if item.detail %}<p class="timeline__detail">{{ item.detail }}</p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+
+    <h3 class="sub">Education</h3>
+    <ol class="timeline">
+      {% for item in experience.education %}
+      <li>
+        <p class="timeline__when">{{ item.year }}</p>
+        <div>
+          <h4 class="timeline__what">{{ item.title }}</h4>
+          <p class="timeline__where">{{ item.org }}</p>
+          {% if item.detail %}<p class="timeline__detail">{{ item.detail }}</p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+
+    {% if experience.industry %}
+    <h3 class="sub">Software engineering, before academia</h3>
+    <ol class="timeline">
+      {% for job in experience.industry %}
+      <li>
+        <p class="timeline__when">{{ job.period }}</p>
+        <div>
+          <h4 class="timeline__what">{{ job.role }}</h4>
+          <p class="timeline__where">{{ job.org }}</p>
+          {% if job.detail %}<p class="timeline__detail">{{ job.detail }}</p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" id="teaching" aria-labelledby="teaching-h">
+  <h2 id="teaching-h">Teaching</h2>
+  <ul class="rows rows--tight">
+    {% for item in activities.teaching %}
+    <li class="row">
+      <h3 class="row__title">{{ item.course }}</h3>
+      <p class="row__meta">{{ item.level }}{% if item.org %}, {{ item.org }}{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section" id="service" aria-labelledby="service-h">
+  <h2 id="service-h">Service</h2>
+  <div class="stack">
+    {% for group in activities.service %}
+    <h3 class="sub{{ ' sub--first' if loop.first }}">{{ group.group }}</h3>
+    <ul class="rows rows--tight">
+      {% for item in group["items"] %}
+      <li class="row">
+        <p class="row__text">{{ item.what }}</p>
+        <p class="row__meta">{{ item.role }}, {{ item.when }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </div>
+</section>
+
+{% if activities.projects %}
+<section class="section" id="projects" aria-labelledby="projects-h">
+  <h2 id="projects-h">Projects</h2>
+  <ul class="rows rows--tight">
+    {% for item in activities.projects %}
+    <li class="row">
+      <h3 class="row__title">{{ item.name }}</h3>
+      <p class="row__meta">{{ item.role }}</p>
+      {% if item.summary %}<p class="row__text">{{ item.summary }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="section" id="contact" aria-labelledby="contact-h">
+  <h2 id="contact-h">Contact</h2>
+  <div class="prose">
+    <p>
+      The quickest way to reach me is email:
+      <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>.
+    </p>
+    <ul class="inline">
+      {% for link in profile.links %}
+      <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

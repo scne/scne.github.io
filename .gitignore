@@ -1,4 +1,5 @@
 _site/
-
-/Gemfile.lock
-.idea/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

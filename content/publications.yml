@@ -1,0 +1,585 @@
+# Publications, newest first. One entry per work.
+#
+#   type      journal | conference | workshop | organisation | preprint |
+#             chapter | thesis
+#             ("organisation" = challenge, workshop and tutorial overviews,
+#             editorials)
+#   venue     full name of the journal, conference or series
+#   short     optional short label, e.g. "RecSys 2026"
+#   doi       without the https://doi.org/ prefix
+#   url       only when there is no DOI
+#   code      optional repository link
+#   selected  true to feature the paper on the home page
+#   draft     true to keep an entry out of the site (tools/sync_publications.py
+#             adds new records as drafts so you can check them first)
+#
+# Records were imported from OpenAlex (ORCID 0000-0001-5206-3909) in December
+# 2026. Preprints that later appeared in a journal or conference were merged
+# into the published version.
+
+# ---------------------------------------------------------------- 2026 ----
+
+- title: "On the Impact of Graph Neural Networks in Recommender Systems: A Topological Perspective"
+  authors: [Daniele Malitesta, Alberto Carlo Maria Mancino, Claudio Pomo, Vito Walter Anelli, Alejandro Bellogín, Tommaso Di Noia]
+  year: 2026
+  type: journal
+  venue: Foundations and Trends in Information Retrieval
+  doi: 10.1108/ftinr-05-2025-0112
+  selected: true
+
+- title: "From Side Information and Knowledge Graphs to Large Language Models: Two Decades of Knowledge Integration in Recommender Systems"
+  authors: [Claudio Pomo, Diego Baquero Sanz, Liam Claude Morris, Ludovico Boratto, Fedelucio Narducci, Tommaso Di Noia]
+  year: 2026
+  type: conference
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2026
+  doi: 10.1145/3773078.3831782
+  selected: true
+
+- title: "Mind the Metric: Reproducibility and Fair Benchmarking of Spectral Graph Models for Collaborative Filtering"
+  authors: [Domenico De Gioia, Claudio Pomo, Ludovico Boratto, Tommaso Di Noia]
+  year: 2026
+  type: conference
+  venue: International ACM SIGIR Conference on Research and Development in Information Retrieval
+  short: SIGIR 2026
+  doi: 10.1145/3805712.3808563
+  selected: true
+
+- title: "Tuning Conventional Recommender Systems for Beyond-Accuracy Objectives"
+  authors: [Vincenzo Paparella, Claudio Pomo, Vito Walter Anelli, Antonio Ferrara, Ludovico Boratto, Tommaso Di Noia]
+  year: 2026
+  type: journal
+  venue: Knowledge-Based Systems
+  doi: 10.1016/j.knosys.2026.117151
+
+- title: "Training-Free Graph-Based Imputation of Missing Modalities in Multimodal Recommendation"
+  authors: [Daniele Malitesta, Emanuele Rossi, Claudio Pomo, Tommaso Di Noia, Fragkiskos D. Malliaros]
+  year: 2026
+  type: journal
+  venue: IEEE Transactions on Knowledge and Data Engineering
+  doi: 10.1109/tkde.2026.3667005
+
+- title: "A Survey of Information Retrieval and Recommender Systems in the Era of Large Language Models: Two Sides of the Same Task"
+  authors: [Giovanni Maria Biancofiore, Dario Di Palma, Claudio Pomo, Ludovico Boratto, Tommaso Di Noia, Fedelucio Narducci]
+  year: 2026
+  type: journal
+  venue: Computer Science Review
+  doi: 10.1016/j.cosrev.2026.101058
+
+- title: "GeCo: Towards Effective GAN-Based Fashion Compatibility Modeling and Retrieval"
+  authors: [Matteo Attimonelli, Claudio Pomo, Dietmar Jannach, Tommaso Di Noia]
+  year: 2026
+  type: journal
+  venue: Information Sciences
+  doi: 10.1016/j.ins.2026.123630
+
+- title: "PUMA: Post-Hoc Sparsification of Universal Multimodal Embeddings for Efficient Retrieval"
+  authors: [Matteo Attimonelli, Alessandro De Bellis, Franco Maria Nardini, Claudio Pomo, Cosimo Rulli, Rossano Venturini, Tommaso Di Noia]
+  year: 2026
+  type: conference
+  venue: Findings of the Association for Computational Linguistics
+  short: EMNLP 2026
+  doi: 10.18653/2026.findings-emnlp.1247
+
+- title: "A Reproducible and Fair Evaluation of Partition-Aware Collaborative Filtering"
+  authors: [Domenico De Gioia, Claudio Pomo, Ludovico Boratto, Tommaso Di Noia]
+  year: 2026
+  type: conference
+  venue: European Conference on Information Retrieval
+  short: ECIR 2026
+  doi: 10.1007/978-3-032-21324-2_9
+
+- title: "NeuroHarmonium: An Interactive Neuroadaptive Musical Instrument Using Brain-Computer Interface and Neural Network Learning"
+  authors: [Tommaso Colafiglio, Mariagrazia De Leo, Claudio Pomo, Tommaso Di Noia, Carmelo Ardito]
+  year: 2026
+  type: conference
+  venue: International Conference on Advanced Visual Interfaces
+  short: AVI 2026
+  doi: 10.1145/3811427.3811501
+
+- title: "Exploring AI-Supported Artistic Practices through Human-Centred AI"
+  authors: [Carmelo Ardito, Tommaso Colafiglio, Claudio Pomo, Tommaso Di Noia]
+  year: 2026
+  type: conference
+  venue: International Conference on Advanced Visual Interfaces
+  short: AVI 2026
+  doi: 10.1145/3811427.3811531
+
+- title: "Overview and Analysis of the RecSys Challenge 2026: Conversational Music Recommendation"
+  authors: [SeungHeon Doh, Sergio Oramas, Bruno Sguerra, Abhinav Bohra, Claudio Pomo, Francesco Barile]
+  year: 2026
+  type: organisation
+  venue: ACM Recommender Systems Challenge
+  short: RecSys Challenge 2026
+  doi: 10.1145/3842413.3842414
+
+- title: "RecSys Challenge 2026: Conversational Music Recommendation"
+  authors: [SeungHeon Doh, Sergio Oramas, Bruno Sguerra, Claudio Pomo, Abhinav Bohra, Francesco Barile]
+  year: 2026
+  type: organisation
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2026
+  doi: 10.1145/3773078.3841245
+
+- title: "Second International Workshop on Data Quality-Aware Multimodal Recommendation (DaQuaMRec)"
+  authors: [Claudio Pomo, Daniele Malitesta, Alberto Carlo Maria Mancino, Marta Moscati, Dietmar Jannach, Yubin Kim, Aixin Sun]
+  year: 2026
+  type: organisation
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2026
+  doi: 10.1145/3773078.3831729
+
+- title: "The Third Workshop on Agentic and Generative AI for E-Commerce"
+  authors: [Mansi Ranjit Mane, Neeti Narayan, Djordje Gligorijevic, Dingxian Wang, Topojoy Biswas, Claudio Pomo]
+  year: 2026
+  type: organisation
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2026
+  doi: 10.1145/3773078.3831721
+
+- title: "Rethinking Artistic Research in the Age of AI: New Frameworks, HCAI Practices, and Challenges"
+  authors: [Claudio Pomo, Carmelo Ardito, Alessandra Micalizzi, Elisa Poli, Emanuele Lomello]
+  year: 2026
+  type: organisation
+  venue: International Conference on Advanced Visual Interfaces
+  short: AVI 2026
+  doi: 10.1145/3811427.3811491
+
+- title: "Re-centering the User in Recommender System Research: Preface to the Special Issue"
+  authors: [Claudio Pomo, Antonio Ferrara, Bart P. Knijnenburg, Fedelucio Narducci, Maria Soledad Pera, Li Chen]
+  year: 2026
+  type: organisation
+  venue: International Journal of Human-Computer Studies
+  doi: 10.1016/j.ijhcs.2026.103904
+
+- title: "Data Processing for Offline Evaluation in Recommender Systems: a Survey"
+  authors: [Alberto Carlo Maria Mancino, Angela Di Fazio, Danilo Danese, Matteo Attimonelli, Daniele Malitesta, Antonio Ferrara, Claudio Pomo, Tommaso Di Noia]
+  year: 2026
+  type: preprint
+  venue: arXiv
+  doi: 10.48550/arxiv.2609.31696
+
+- title: "Grounding Free-Form Instructions for Fashion Complementary Image Generation"
+  authors: [Matteo Attimonelli, Claudio Pomo, Alessandro De Bellis, Danilo Danese, Dietmar Jannach, Tommaso Di Noia]
+  year: 2026
+  type: preprint
+  venue: arXiv
+  doi: 10.48550/arxiv.2608.23302
+
+- title: "Do Composed Image Retrieval Benchmarks Require Multimodal Composition?"
+  authors: [Matteo Attimonelli, Alessandro De Bellis, Aryo Pradipta Gema, Rohit Saxena, Monica Sekoyan, Wai-Chung Kwan, Claudio Pomo, Alessandro Suglia, Dietmar Jannach, Tommaso Di Noia, Pasquale Minervini]
+  year: 2026
+  type: preprint
+  venue: arXiv
+  doi: 10.48550/arxiv.2605.14787
+
+# ---------------------------------------------------------------- 2025 ----
+
+- title: "Do Recommender Systems Really Leverage Multimodal Content? A Comprehensive Analysis on Multimodal Representations for Recommendation"
+  authors: [Claudio Pomo, Matteo Attimonelli, Danilo Danese, Fedelucio Narducci, Tommaso Di Noia]
+  year: 2025
+  type: conference
+  venue: ACM International Conference on Information and Knowledge Management
+  short: CIKM 2025
+  doi: 10.1145/3746252.3761398
+  selected: true
+
+- title: "Large-Scale Benchmarks for Multimodal Recommendation with Ducho"
+  authors: [Matteo Attimonelli, Danilo Danese, Angela Di Fazio, Daniele Malitesta, Claudio Pomo, Tommaso Di Noia]
+  year: 2025
+  type: journal
+  venue: Expert Systems with Applications
+  doi: 10.1016/j.eswa.2025.130813
+
+- title: "Formalizing Multimedia Recommendation through Multimodal Deep Learning"
+  authors: [Daniele Malitesta, Giandomenico Cornacchia, Claudio Pomo, Felice Antonio Merra, Tommaso Di Noia, Eugenio Di Sciascio]
+  year: 2025
+  type: journal
+  venue: ACM Transactions on Recommender Systems
+  doi: 10.1145/3662738
+
+- title: "DataRec: A Python Library for Standardized and Reproducible Data Management in Recommender Systems"
+  authors: [Alberto Carlo Maria Mancino, Salvatore Bufi, Angela Di Fazio, Antonio Ferrara, Daniele Malitesta, Claudio Pomo, Tommaso Di Noia]
+  year: 2025
+  type: conference
+  venue: International ACM SIGIR Conference on Research and Development in Information Retrieval
+  short: SIGIR 2025
+  doi: 10.1145/3726302.3730320
+  code: https://github.com/sisinflab/DataRec
+
+- title: "Do We Really Need Specialization? Evaluating Generalist Text Embeddings for Zero-Shot Recommendation and Search"
+  authors: [Matteo Attimonelli, Alessandro De Bellis, Claudio Pomo, Dietmar Jannach, Eugenio Di Sciascio, Tommaso Di Noia]
+  year: 2025
+  type: conference
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2025
+  doi: 10.1145/3705328.3748040
+
+- title: "How Powerful are LLMs to Support Multimodal Recommendation? A Reproducibility Study of LLMRec"
+  authors: [Maria Lucia Fioretti, Nicola Laterza, Alessia Preziosa, Daniele Malitesta, Claudio Pomo, Fedelucio Narducci, Tommaso Di Noia]
+  year: 2025
+  type: conference
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2025
+  doi: 10.1145/3705328.3748154
+
+- title: "Enhancing News Recommendation Systems Using Multitask Learning"
+  authors: [Paolo Masciullo, Andrea Pazienza, Claudio Pomo, Fedelucio Narducci, Tommaso Di Noia]
+  year: 2025
+  type: conference
+  venue: ACM Conference on User Modeling, Adaptation and Personalization, Adjunct Proceedings
+  short: UMAP 2025
+  doi: 10.1145/3708319.3733683
+
+- title: "The SYNERISE Dataset: An E-Commerce Dataset for Sequential Recommendation, Universal Behavior Modeling and Deep Relational Learning"
+  authors: [Jacek Dąbrowski, Maria Janicka, Łukasz Sienkiewicz, Gergely Stomfai, Dietmar Jannach, Francesco Barile, Marco Polignano, Claudio Pomo, Abhishek Srivastava]
+  year: 2025
+  type: workshop
+  venue: ACM Recommender Systems Challenge
+  short: RecSys Challenge 2025
+  doi: 10.1145/3758126.3758188
+
+- title: "Conversational User Interfaces and Agents"
+  authors: [Giovanni Maria Biancofiore, Dario Di Palma, Claudio Pomo, Fedelucio Narducci, Tommaso Di Noia]
+  year: 2025
+  type: chapter
+  venue: Human-Computer Interaction Series, Springer
+  doi: 10.1007/978-3-031-61375-3_4
+
+- title: "RecSys Challenge 2025: Universal Behavioral Profiles for Recommender Systems"
+  authors: [Jacek Dąbrowski, Maria Janicka, Łukasz Sienkiewicz, Gergely Stomfai, Dietmar Jannach, Francesco Barile, Marco Polignano, Claudio Pomo, Abhishek Srivastava]
+  year: 2025
+  type: organisation
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2025
+  doi: 10.1145/3705328.3748172
+
+- title: "First International Workshop on Data Quality-Aware Multimodal Recommendation (DaQuaMRec)"
+  authors: [Claudio Pomo, Dietmar Jannach, Yubin Kim, Daniele Malitesta, Alberto Carlo Maria Mancino, Julian McAuley, Alessandro Melchiorre, Shah Nawaz]
+  year: 2025
+  type: organisation
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2025
+  doi: 10.1145/3705328.3748001
+
+# OpenAlex also lists a second record with this title and DOI
+# 10.1007/978-3-031-97207-2_38 (Springer LNCS, 2025). Add it if it is a
+# separate tutorial.
+- title: "Enhancing Reproducibility and Replicability in Information Retrieval: A Path Towards Scientific Integrity and Effective Research"
+  authors: [Antonio Ferrara, Claudio Pomo, Nicola Tonellotto]
+  year: 2025
+  type: organisation
+  venue: European Conference on Information Retrieval
+  short: ECIR 2025
+  doi: 10.1007/978-3-031-88720-8_42
+
+# ---------------------------------------------------------------- 2024 ----
+
+- title: "A Novel Evaluation Perspective on GNNs-based Recommender Systems through the Topology of the User-Item Graph"
+  authors: [Daniele Malitesta, Claudio Pomo, Vito Walter Anelli, Alberto Carlo Maria Mancino, Tommaso Di Noia, Eugenio Di Sciascio]
+  year: 2024
+  type: conference
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2024
+  doi: 10.1145/3640457.3688070
+
+- title: "Do We Really Need to Drop Items with Missing Modalities in Multimodal Recommendation?"
+  authors: [Daniele Malitesta, Emanuele Rossi, Claudio Pomo, Tommaso Di Noia, Fragkiskos D. Malliaros]
+  year: 2024
+  type: conference
+  venue: ACM International Conference on Information and Knowledge Management
+  short: CIKM 2024
+  doi: 10.1145/3627673.3679898
+
+- title: "Ducho 2.0: Towards a More Up-to-Date Unified Framework for the Extraction of Multimodal Features in Recommendation"
+  authors: [Matteo Attimonelli, Danilo Danese, Daniele Malitesta, Claudio Pomo, Giuseppe Gassi, Tommaso Di Noia]
+  year: 2024
+  type: conference
+  venue: The ACM Web Conference, Companion Proceedings
+  short: WWW 2024
+  doi: 10.1145/3589335.3651440
+  code: https://github.com/sisinflab/Ducho
+
+- title: "A Qualitative Analysis of Knowledge Graphs in Recommendation Scenarios through Semantics-Aware Autoencoders"
+  authors: [Vito Bellini, Eugenio Di Sciascio, Francesco Maria Donini, Claudio Pomo, Azzurra Ragone, Angelo Schiavone]
+  year: 2024
+  type: journal
+  venue: Journal of Intelligent Information Systems
+  doi: 10.1007/s10844-023-00830-z
+
+- title: "DIVAN: Deep-Interest Virality-Aware Network to Exploit Temporal Dynamics in News Recommendation"
+  authors: [Antonio Ferrara, Marco Valentini, Paolo Masciullo, Antonio De Candia, Davide Abbattista, Riccardo Fusco, Claudio Pomo, Vito Walter Anelli, Giovanni Maria Biancofiore, Ludovico Boratto, Fedelucio Narducci]
+  year: 2024
+  type: workshop
+  venue: ACM Recommender Systems Challenge
+  short: RecSys Challenge 2024
+  doi: 10.1145/3687151.3687153
+
+- title: "EB-NeRD: A Large-Scale Dataset for News Recommendation"
+  authors: [Johannes Kruse, Kasper Lindskow, Saikishore Kalloori, Marco Polignano, Claudio Pomo, Abhishek Srivastava, Anshuk Uppal, Michael Riis Andersen, Jes Frellsen]
+  year: 2024
+  type: workshop
+  venue: ACM Recommender Systems Challenge
+  short: RecSys Challenge 2024
+  doi: 10.1145/3687151.3687152
+
+- title: "RecSys Challenge 2024: Balancing Accuracy and Editorial Values in News Recommendations"
+  authors: [Johannes Kruse, Kasper Lindskow, Saikishore Kalloori, Marco Polignano, Claudio Pomo, Abhishek Srivastava, Anshuk Uppal, Michael Riis Andersen, Jes Frellsen]
+  year: 2024
+  type: organisation
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2024
+  doi: 10.1145/3640457.3687164
+
+# ---------------------------------------------------------------- 2023 ----
+
+- title: "Challenging the Myth of Graph Collaborative Filtering: a Reasoned and Reproducibility-driven Analysis"
+  authors: [Vito Walter Anelli, Daniele Malitesta, Claudio Pomo, Alejandro Bellogín, Eugenio Di Sciascio, Tommaso Di Noia]
+  year: 2023
+  type: conference
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2023
+  doi: 10.1145/3604915.3609489
+  code: https://github.com/sisinflab/Graph-RSs-Reproducibility
+  selected: true
+
+- title: "Ducho: A Unified Framework for the Extraction of Multimodal Features in Recommendation"
+  authors: [Daniele Malitesta, Giuseppe Gassi, Claudio Pomo, Tommaso Di Noia]
+  year: 2023
+  type: conference
+  venue: ACM International Conference on Multimedia
+  short: ACM MM 2023
+  doi: 10.1145/3581783.3613458
+  code: https://github.com/sisinflab/Ducho
+
+- title: "Auditing Consumer- and Producer-Fairness in Graph Collaborative Filtering"
+  authors: [Vito Walter Anelli, Yashar Deldjoo, Tommaso Di Noia, Daniele Malitesta, Vincenzo Paparella, Claudio Pomo]
+  year: 2023
+  type: conference
+  venue: European Conference on Information Retrieval
+  short: ECIR 2023
+  doi: 10.1007/978-3-031-28244-7_3
+
+- title: "An Out-of-the-Box Application for Reproducible Graph Collaborative Filtering extending the Elliot Framework"
+  authors: [Daniele Malitesta, Claudio Pomo, Vito Walter Anelli, Tommaso Di Noia, Antonio Ferrara]
+  year: 2023
+  type: conference
+  venue: ACM Conference on User Modeling, Adaptation and Personalization, Adjunct Proceedings
+  short: UMAP 2023
+  doi: 10.1145/3563359.3597411
+
+- title: "Auditing Fairness under Unawareness through Counterfactual Reasoning"
+  authors: [Giandomenico Cornacchia, Vito Walter Anelli, Giovanni Maria Biancofiore, Fedelucio Narducci, Claudio Pomo, Azzurra Ragone, Eugenio Di Sciascio]
+  year: 2023
+  type: journal
+  venue: Information Processing & Management
+  doi: 10.1016/j.ipm.2022.103224
+
+- title: "On Popularity Bias of Multimodal-aware Recommender Systems: A Modalities-driven Analysis"
+  authors: [Daniele Malitesta, Giandomenico Cornacchia, Claudio Pomo, Tommaso Di Noia]
+  year: 2023
+  type: workshop
+  venue: International Workshop on Deep Multimodal Learning for Information Retrieval, at ACM Multimedia
+  short: MMIR 2023
+  doi: 10.1145/3606040.3617441
+
+- title: "Disentangling the Performance Puzzle of Multimodal-aware Recommender Systems"
+  authors: [Daniele Malitesta, Giandomenico Cornacchia, Claudio Pomo, Tommaso Di Noia]
+  year: 2023
+  type: workshop
+  venue: CEUR Workshop Proceedings
+
+- title: "Irrelevant Explanations: a Logical Formalization and a Case Study"
+  authors: [Simona Colucci, Tommaso Di Noia, Francesco Maria Donini, Claudio Pomo, Eugenio Di Sciascio]
+  year: 2023
+  type: workshop
+  venue: CEUR Workshop Proceedings
+
+- title: "Examining Fairness in Graph-Based Collaborative Filtering: A Consumer and Producer Perspective"
+  authors: [Dario Di Palma, Vito Walter Anelli, Daniele Malitesta, Vincenzo Paparella, Claudio Pomo, Yashar Deldjoo, Tommaso Di Noia]
+  year: 2023
+  type: workshop
+  venue: CEUR Workshop Proceedings
+
+- title: "Knowledge Graph Datasets for Recommendation"
+  authors: [Vincenzo Paparella, Alberto Carlo Maria Mancino, Antonio Ferrara, Claudio Pomo, Vito Walter Anelli, Tommaso Di Noia]
+  year: 2023
+  type: workshop
+  venue: CEUR Workshop Proceedings
+
+- title: "EvalRS 2023: Well-Rounded Recommender Systems for Real-World Deployments"
+  authors: [Federico Bianchi, Patrick John Chia, Jacopo Tagliabue, Ciro Greco, Gabriel de Souza Pereira Moreira, Davide Eynard, Fahd Husain, Claudio Pomo]
+  year: 2023
+  type: organisation
+  venue: ACM SIGKDD Conference on Knowledge Discovery and Data Mining
+  short: KDD 2023
+  doi: 10.1145/3580305.3599222
+
+- title: "Graph Neural Networks for Recommendation: Reproducibility, Graph Topology, and Node Representation"
+  authors: [Daniele Malitesta, Claudio Pomo, Tommaso Di Noia]
+  year: 2023
+  type: preprint
+  venue: arXiv
+  doi: 10.48550/arxiv.2310.11270
+
+- title: "Towards Responsible AI in Recommender Systems"
+  authors: [Claudio Pomo]
+  year: 2023
+  type: thesis
+  venue: PhD thesis, Politecnico di Bari
+  doi: 10.60576/poliba/iris/pomo-claudio_phd2023
+
+# ---------------------------------------------------------------- 2022 ----
+
+- title: "Conversational Recommendation: Theoretical Model and Complexity Analysis"
+  authors: [Tommaso Di Noia, Francesco Maria Donini, Dietmar Jannach, Fedelucio Narducci, Claudio Pomo]
+  year: 2022
+  type: journal
+  venue: Information Sciences
+  doi: 10.1016/j.ins.2022.07.169
+
+- title: "Top-N Recommendation Algorithms: A Quest for the State-of-the-Art"
+  authors: [Vito Walter Anelli, Alejandro Bellogín, Tommaso Di Noia, Dietmar Jannach, Claudio Pomo]
+  year: 2022
+  type: conference
+  venue: ACM Conference on User Modeling, Adaptation and Personalization
+  short: UMAP 2022
+  doi: 10.1145/3503252.3531292
+
+- title: "Towards a Theoretical Formalization of Conversational Recommendation"
+  authors: [Tommaso Di Noia, Francesco Maria Donini, Dietmar Jannach, Fedelucio Narducci, Claudio Pomo]
+  year: 2022
+  type: workshop
+  venue: CIKM 2022 Workshops, CEUR Workshop Proceedings
+
+- title: "Reshaping Graph Recommendation with Edge Graph Collaborative Filtering and Customer Reviews"
+  authors: [Vito Walter Anelli, Yashar Deldjoo, Tommaso Di Noia, Eugenio Di Sciascio, Antonio Ferrara, Daniele Malitesta, Claudio Pomo]
+  year: 2022
+  type: workshop
+  venue: Workshop on Deep Learning for Search and Recommendation at CIKM 2022, CEUR Workshop Proceedings
+
+- title: "How Neighborhood Exploration influences Novelty and Diversity in Graph Collaborative Filtering"
+  authors: [Vito Walter Anelli, Yashar Deldjoo, Tommaso Di Noia, Eugenio Di Sciascio, Antonio Ferrara, Daniele Malitesta, Claudio Pomo]
+  year: 2022
+  type: workshop
+  venue: CEUR Workshop Proceedings
+
+# TODO: venue to confirm (OpenAlex only lists the repository copy).
+- title: "The Challenging Reproducibility Task in Recommender Systems Research between Traditional and Deep Learning Models"
+  authors: [Vito Walter Anelli, Alejandro Bellogín, Antonio Ferrara, Daniele Malitesta, Felice Antonio Merra, Claudio Pomo, Francesco Maria Donini, Eugenio Di Sciascio, Tommaso Di Noia]
+  year: 2022
+  type: workshop
+  venue: Discussion paper
+
+# ---------------------------------------------------------------- 2021 ----
+
+- title: "Elliot: A Comprehensive and Rigorous Framework for Reproducible Recommender Systems Evaluation"
+  authors: [Vito Walter Anelli, Alejandro Bellogín, Antonio Ferrara, Daniele Malitesta, Felice Antonio Merra, Claudio Pomo, Francesco Maria Donini, Tommaso Di Noia]
+  year: 2021
+  type: conference
+  venue: International ACM SIGIR Conference on Research and Development in Information Retrieval
+  short: SIGIR 2021
+  doi: 10.1145/3404835.3463245
+  code: https://github.com/sisinflab/elliot
+  selected: true
+
+- title: "Reenvisioning the Comparison between Neural Collaborative Filtering and Matrix Factorization"
+  authors: [Vito Walter Anelli, Alejandro Bellogín, Tommaso Di Noia, Claudio Pomo]
+  year: 2021
+  type: conference
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2021
+  doi: 10.1145/3460231.3475944
+
+- title: "V-Elliot: Design, Evaluate and Tune Visual Recommender Systems"
+  authors: [Vito Walter Anelli, Alejandro Bellogín, Antonio Ferrara, Daniele Malitesta, Felice Antonio Merra, Claudio Pomo, Francesco Maria Donini, Tommaso Di Noia]
+  year: 2021
+  type: conference
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2021
+  doi: 10.1145/3460231.3478881
+  code: https://github.com/sisinflab/elliot
+
+- title: "Explanation in Multi-Stakeholder Recommendation for Enterprise Decision Support Systems"
+  authors: [Giandomenico Cornacchia, Francesco Maria Donini, Fedelucio Narducci, Claudio Pomo, Azzurra Ragone]
+  year: 2021
+  type: workshop
+  venue: Lecture Notes in Business Information Processing, Springer
+  doi: 10.1007/978-3-030-79022-6_4
+
+- title: "Adherence and Constancy in LIME-RS Explanations for Recommendation"
+  authors: [Vito Walter Anelli, Alejandro Bellogín, Tommaso Di Noia, Francesco Maria Donini, Vincenzo Paparella, Claudio Pomo]
+  year: 2021
+  type: workshop
+  venue: CEUR Workshop Proceedings
+  doi: 10.48550/arxiv.2109.00818
+
+- title: "How to Perform Reproducible Experiments in the ELLIOT Recommendation Framework: Data Processing, Model Selection, and Performance Evaluation"
+  authors: [Vito Walter Anelli, Alejandro Bellogín, Antonio Ferrara, Daniele Malitesta, Felice Antonio Merra, Claudio Pomo, Francesco Maria Donini, Eugenio Di Sciascio, Tommaso Di Noia]
+  year: 2021
+  type: workshop
+  venue: Italian Information Retrieval Workshop, CEUR Workshop Proceedings
+  short: IIR 2021
+
+- title: "On the Need for a Body of Knowledge on Recommender Systems"
+  authors: [Juri Di Rocco, Davide Di Ruscio, Claudio Di Sipio, Phuong T. Nguyen, Claudio Pomo]
+  year: 2021
+  type: workshop
+  venue: CEUR Workshop Proceedings
+
+- title: "Pursuing Privacy in Recommender Systems: the View of Users and Researchers from Regulations to Applications"
+  authors: [Vito Walter Anelli, Luca Belli, Yashar Deldjoo, Tommaso Di Noia, Antonio Ferrara, Fedelucio Narducci, Claudio Pomo]
+  year: 2021
+  type: organisation
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2021
+  doi: 10.1145/3460231.3473326
+
+# ---------------------------------------------------------------- 2020 ----
+
+- title: "GUapp: A Conversational Agent for Job Recommendation for the Italian Public Administration"
+  authors: [Vito Bellini, Giovanni Maria Biancofiore, Tommaso Di Noia, Eugenio Di Sciascio, Fedelucio Narducci, Claudio Pomo]
+  year: 2020
+  type: conference
+  venue: IEEE Conference on Evolving and Adaptive Intelligent Systems
+  short: EAIS 2020
+  doi: 10.1109/eais48028.2020.9122756
+
+- title: "Towards a Trustworthy Patient Home-Care Thanks to an Edge-Node Infrastructure"
+  authors: [Carmelo Ardito, Tommaso Di Noia, Eugenio Di Sciascio, Domenico Lofù, Giulio Mallardi, Claudio Pomo, Felice Vitulano]
+  year: 2020
+  type: conference
+  venue: Lecture Notes in Computer Science, Springer
+  doi: 10.1007/978-3-030-64266-2_11
+
+# ---------------------------------------------------------------- 2019 ----
+
+- title: "On the Discriminative Power of Hyper-parameters in Cross-Validation and How to Choose Them"
+  authors: [Vito Walter Anelli, Tommaso Di Noia, Eugenio Di Sciascio, Claudio Pomo, Azzurra Ragone]
+  year: 2019
+  type: conference
+  venue: ACM Conference on Recommender Systems
+  short: RecSys 2019
+  doi: 10.1145/3298689.3347010
+
+- title: "Semantic Interpretability of Latent Factors for Recommendation"
+  authors: [Vito Walter Anelli, Tommaso Di Noia, Eugenio Di Sciascio, Azzurra Ragone, Claudio Pomo]
+  year: 2019
+  type: workshop
+  venue: CEUR Workshop Proceedings
+
+# ---------------------------------------------------------------- 2018 ----
+
+- title: "On Fast Prototyping LoRaWAN: A Cheap and Open Platform for Daily Experiments"
+  authors: [Mariano Pulpito, Paolo Fornarelli, Claudio Pomo, Pietro Boccadoro, Luigi Alfredo Grieco]
+  year: 2018
+  type: journal
+  venue: IET Wireless Sensor Systems
+  doi: 10.1049/iet-wss.2018.5046
+
+- title: "Four Key Factors to Design a Web of Things Architecture"
+  authors: [Francesco Bruni, Claudio Pomo, Gaetano Murgolo]
+  year: 2018
+  type: conference
+  venue: Lecture Notes in Computer Science, Springer
+  doi: 10.1007/978-3-319-74433-9_7

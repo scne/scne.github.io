@@ -1,0 +1,64 @@
+# Who you are. This feeds the card, the About section, the CV page,
+# the vCard ("Save contact") and the structured data for search engines.
+
+name: Claudio Pomo
+given_name: Claudio
+family_name: Pomo
+initials: CP
+
+role: Associate Professor
+affiliation:
+  name: Università eCampus
+  url: https://www.uniecampus.it
+
+# One sentence, shown on the card.
+tagline: >-
+  I study how recommender systems are built and evaluated, with a focus on
+  reproducible benchmarks, graph and multimodal models, and responsible
+  personalisation.
+
+# TODO: swap in your eCampus address if you prefer it here.
+email: claudio.pomo@gmail.com
+
+# Optional portrait, e.g. /img/claudio-pomo.jpg (square, at least 480 px).
+# Leave empty to show the monogram.
+photo:
+
+links:
+  - {id: scholar, label: Google Scholar, url: "https://scholar.google.com/citations?user=uRiHcXsAAAAJ"}
+  - {id: dblp, label: DBLP, url: "https://dblp.org/pid/214/8636"}
+  - {id: orcid, label: ORCID, url: "https://orcid.org/0000-0001-5206-3909"}
+  - {id: github, label: GitHub, url: "https://github.com/scne"}
+  - {id: linkedin, label: LinkedIn, url: "https://www.linkedin.com/in/claudiopomo"}
+
+orcid: 0000-0001-5206-3909
+
+bio:
+  - >-
+    I am an Associate Professor at Università eCampus. My research is about
+    recommender systems: how to evaluate them rigorously and reproducibly, how
+    graph neural networks and multimodal content change what they learn, and
+    how to make personalisation responsible and privacy-preserving.
+  - >-
+    Before joining eCampus I was an Assistant Professor at Politecnico di
+    Bari, in the SisInfLab group led by Tommaso Di Noia, with whom I still
+    collaborate. I earned my PhD there in 2023 with the thesis "Towards
+    Responsible AI in Recommender Systems". In 2023 I was an Applied Science
+    Intern at Amazon in Edinburgh, working on explainable recommendation.
+  - >-
+    I am the lead developer of Elliot, a framework for reproducible
+    recommender systems evaluation, and a co-author of Ducho and DataRec. I
+    have co-organised the ACM RecSys Challenge since 2024. Before academia I
+    spent several years as a software engineer.
+
+interests:
+  - name: Reproducibility and benchmarking
+    note: Fair, repeatable comparisons between recommendation models.
+  - name: Graph neural networks for recommendation
+    note: What graph collaborative filtering really learns, read through the topology of the user-item graph.
+  - name: Multimodal recommendation
+    note: Whether models truly use images and text, and what to do when modalities are missing.
+  - name: Generative recommendation
+    note: Semantic IDs and large language models as recommenders.
+  - name: Responsible AI in personalisation
+    note: Fairness, explanation and privacy.

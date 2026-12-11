@@ -1,0 +1,491 @@
+#!/usr/bin/env python3
+"""Build the site.
+
+    content/*.yml  +  templates/  +  static/   ->   _site/
+
+Usage:
+    python build.py            build into _site/
+    python build.py --serve    build, then preview on http://localhost:8000
+
+Everything the site shows comes from the YAML files in content/. The same
+data feeds the home page, the publication list, the CV, the vCard, the
+BibTeX file and the structured data for search engines.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import re
+import shutil
+import sys
+import unicodedata
+from pathlib import Path
+
+import segno
+import yaml
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
+from markupsafe import Markup
+
+ROOT = Path(__file__).resolve().parent
+CONTENT = ROOT / "content"
+TEMPLATES = ROOT / "templates"
+STATIC = ROOT / "static"
+OUT = ROOT / "_site"
+
+PUB_TYPES = {
+    # type: (label on an entry, filter label, heading in the CV, BibTeX entry type)
+    "journal": ("Journal", "Journals", "Journal articles", "article"),
+    "conference": ("Conference", "Conferences", "Conference papers", "inproceedings"),
+    "workshop": ("Workshop", "Workshops", "Workshop papers", "inproceedings"),
+    "chapter": ("Book chapter", "Chapters", "Book chapters", "incollection"),
+    "preprint": ("Preprint", "Preprints", "Preprints", "misc"),
+    "organisation": ("Overview", "Overviews", "Challenge, workshop and tutorial overviews", "inproceedings"),
+    "thesis": ("Thesis", "Thesis", "Thesis", "phdthesis"),
+}
+# Peer-reviewed archival work is drawn as a filled dot, the rest as a ring.
+SOLID_TYPES = {"journal", "conference"}
+
+# Eleven samples of the viridis colour map (matplotlib), t = 0.0 .. 1.0.
+VIRIDIS = [
+    "#440154", "#482475", "#414487", "#355F8D", "#2A788E", "#21918C",
+    "#22A884", "#44BF70", "#7AD151", "#BDDF26", "#FDE725",
+]
+# Years are mapped onto the upper part of the scale so that even the earliest
+# year stays visible on the dark card.
+VIRIDIS_FLOOR = 0.30
+
+MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December"]
+
+
+class ContentError(Exception):
+    """A problem in content/*.yml that the author can fix."""
+
+
+# --------------------------------------------------------------- helpers ---
+
+def load(name: str):
+    path = CONTENT / name
+    try:
+        with path.open(encoding="utf-8") as fh:
+            return yaml.safe_load(fh)
+    except yaml.YAMLError as exc:
+        raise ContentError(f"{path.relative_to(ROOT)} is not valid YAML:\n{exc}") from exc
+
+
+def fill(entries, **defaults):
+    """Give optional fields a value so templates can rely on them."""
+    for entry in entries or []:
+        for name, value in defaults.items():
+            entry.setdefault(name, value)
+    return entries or []
+
+
+def ascii_fold(text: str) -> str:
+    text = text.replace("Ł", "L").replace("ł", "l").replace("ø", "o").replace("Ø", "O")
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+
+
+def slugify(text: str, limit: int = 60) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", ascii_fold(text).lower()).strip("-")
+    return slug[:limit].rstrip("-")
+
+
+def viridis(t: float) -> str:
+    t = min(max(t, 0.0), 1.0) * (len(VIRIDIS) - 1)
+    i = min(int(t), len(VIRIDIS) - 2)
+    f = t - i
+    a, b = VIRIDIS[i], VIRIDIS[i + 1]
+    rgb = [round(int(a[k:k + 2], 16) * (1 - f) + int(b[k:k + 2], 16) * f) for k in (1, 3, 5)]
+    return "#{:02X}{:02X}{:02X}".format(*rgb)
+
+
+def year_colours(first: int, last: int) -> dict[int, str]:
+    span = max(last - first, 1)
+    return {
+        y: viridis(VIRIDIS_FLOOR + (1 - VIRIDIS_FLOOR) * (y - first) / span)
+        for y in range(first, last + 1)
+    }
+
+
+def parse_when(value) -> tuple[int, int | None] | None:
+    """2023 -> (2023, None); '2023-05' -> (2023, 5); empty -> None."""
+    if value in (None, ""):
+        return None
+    match = re.fullmatch(r"(\d{4})(?:-(\d{1,2}))?", str(value).strip())
+    if not match:
+        raise ContentError(f"Cannot read the date {value!r}. Use a year (2024) or YYYY-MM (2024-05).")
+    return int(match.group(1)), int(match.group(2)) if match.group(2) else None
+
+
+def period(start, end) -> str:
+    """Human-readable period, e.g. 'May to October 2023' or 'Since 2026'."""
+    s, e = parse_when(start), parse_when(end)
+    if s is None and e is None:
+        raise ContentError("An experience entry needs a start or an end.")
+
+    def show(when, with_year=True):
+        year, month = when
+        if month:
+            return f"{MONTHS[month - 1]} {year}" if with_year else MONTHS[month - 1]
+        return str(year)
+
+    if e is None:
+        return f"Since {show(s)}"
+    if s is None:
+        return f"Until {show(e)}"
+    if s == e:
+        return show(s)
+    if s[0] == e[0] and s[1] and e[1]:
+        return f"{show(s, with_year=False)} to {show(e)}"
+    return f"{show(s)} to {show(e)}"
+
+
+def newest_first(entry) -> tuple:
+    """Sort key: current roles first, then by end year, then by start year."""
+    start, end = parse_when(entry.get("start")), parse_when(entry.get("end"))
+    current = end is None and start is not None
+    return (current, (end or (0, 0))[0], (start or (0, 0))[0])
+
+
+# ---------------------------------------------------------- publications ---
+
+def bibtex_escape(text: str) -> str:
+    return text.replace("\\", "\\\\").replace("&", "\\&").replace("%", "\\%").replace("#", "\\#")
+
+
+def bibtex_key(pub, taken: set[str]) -> str:
+    surname = ascii_fold(pub["authors"][0].split()[-1]).lower()
+    surname = re.sub(r"[^a-z]", "", surname)
+    words = [w for w in re.findall(r"[a-z]+", ascii_fold(pub["title"]).lower()) if len(w) > 3]
+    base = f"{surname}{pub['year']}{words[0] if words else ''}"
+    key, n = base, 0
+    while key in taken:
+        n += 1
+        key = f"{base}{chr(96 + n)}"
+    taken.add(key)
+    return key
+
+
+def bibtex(pub) -> str:
+    kind = PUB_TYPES[pub["type"]][3]
+    fields = [
+        ("author", " and ".join(pub["authors"])),
+        ("title", "{" + pub["title"] + "}"),
+    ]
+    venue = pub.get("venue")
+    if kind == "article":
+        fields.append(("journal", venue))
+    elif kind in ("inproceedings", "incollection"):
+        booktitle = venue + (f" ({pub['short']})" if pub.get("short") else "")
+        fields.append(("booktitle", booktitle))
+    elif kind == "phdthesis":
+        fields.append(("school", venue.replace("PhD thesis, ", "")))
+    elif venue:
+        fields.append(("howpublished", venue))
+    fields.append(("year", str(pub["year"])))
+    if pub.get("doi"):
+        fields.append(("doi", pub["doi"]))
+    elif pub.get("url"):
+        fields.append(("url", pub["url"]))
+    body = ",\n".join(f"  {name:<9} = {{{bibtex_escape(value)}}}" for name, value in fields if value)
+    return f"@{kind}{{{pub['key']},\n{body}\n}}"
+
+
+def prepare_publications(raw, owner: str):
+    if not isinstance(raw, list):
+        raise ContentError("content/publications.yml must be a list of entries.")
+    pubs, drafts, taken_keys, seen = [], 0, set(), {}
+    for n, pub in enumerate(raw, start=1):
+        where = f"publications.yml, entry {n} ({str(pub.get('title', '?'))[:50]})"
+        for field in ("title", "authors", "year", "type"):
+            if not pub.get(field):
+                raise ContentError(f"{where}: missing '{field}'.")
+        if pub["type"] not in PUB_TYPES:
+            raise ContentError(f"{where}: unknown type '{pub['type']}'. Use one of: {', '.join(PUB_TYPES)}.")
+        if not isinstance(pub["authors"], list):
+            raise ContentError(f"{where}: 'authors' must be a list, e.g. [Ada Lovelace, Alan Turing].")
+        if not isinstance(pub["year"], int):
+            raise ContentError(f"{where}: 'year' must be a number.")
+        doi = str(pub.get("doi") or "").strip()
+        if doi.lower().startswith("http"):
+            raise ContentError(f"{where}: write the DOI without the https://doi.org/ prefix.")
+        fingerprint = doi.lower() or slugify(pub["title"], 200)
+        if fingerprint in seen:
+            raise ContentError(f"{where}: duplicate of entry {seen[fingerprint]}.")
+        seen[fingerprint] = n
+        if pub.get("draft"):
+            drafts += 1
+            continue
+
+        pub = dict(pub, order=n, doi=doi or None)
+        fill([pub], venue=None, short=None, url=None, code=None, selected=False)
+        pub["href"] = f"https://doi.org/{doi}" if doi else pub.get("url")
+        pub["type_label"] = PUB_TYPES[pub["type"]][0]
+        pub["solid"] = pub["type"] in SOLID_TYPES
+        pub["key"] = bibtex_key(pub, taken_keys)
+        pub["id"] = pub["key"]
+        pub["bibtex"] = bibtex(pub)
+        pub["author_list"] = [{"name": a, "me": a == owner} for a in pub["authors"]]
+        pub["search"] = ascii_fold(
+            " ".join([pub["title"], " ".join(pub["authors"]), pub.get("venue") or "",
+                      pub.get("short") or "", str(pub["year"])])
+        ).lower()
+        pubs.append(pub)
+
+    pubs.sort(key=lambda p: (-p["year"], p["order"]))
+    return pubs, drafts
+
+
+def timeline(pubs):
+    """Per-year columns for the dot plot, plus the matching colour bar."""
+    first, last = min(p["year"] for p in pubs), max(p["year"] for p in pubs)
+    colours = year_colours(first, last)
+    columns = []
+    for year in range(first, last + 1):
+        mine = [p for p in pubs if p["year"] == year]
+        mine.sort(key=lambda p: (not p["solid"], p["order"]))
+        columns.append({
+            "year": year,
+            "colour": colours[year],
+            "count": len(mine),
+            "solid": sum(p["solid"] for p in mine),
+            "pubs": mine,
+        })
+    n = len(columns)
+    stops = ", ".join(f"{c['colour']} {100 * (i + 0.5) / n:.2f}%" for i, c in enumerate(columns))
+    return {"columns": columns, "gradient": f"linear-gradient(to right, {stops})",
+            "first": first, "last": last, "colours": colours}
+
+
+# ------------------------------------------------------- derived outputs ---
+
+def vcard(profile, site) -> str:
+    def esc(text):
+        return str(text).replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")
+
+    lines = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        f"N:{esc(profile['family_name'])};{esc(profile['given_name'])};;;",
+        f"FN:{esc(profile['name'])}",
+        f"TITLE:{esc(profile['role'])}",
+        f"ORG:{esc(profile['affiliation']['name'])}",
+        f"EMAIL;TYPE=INTERNET:{profile['email']}",
+        f"URL:{site['url']}/",
+    ]
+    lines += [f"URL:{link['url']}" for link in profile.get("links", [])]
+    lines += [f"REV:{dt.datetime.now(dt.timezone.utc):%Y%m%dT%H%M%SZ}", "END:VCARD"]
+    return "\r\n".join(lines) + "\r\n"
+
+
+def json_ld(profile, site) -> str:
+    data = {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": profile["name"],
+        "givenName": profile["given_name"],
+        "familyName": profile["family_name"],
+        "jobTitle": profile["role"],
+        "url": site["url"] + "/",
+        "affiliation": {
+            "@type": "CollegeOrUniversity",
+            "name": profile["affiliation"]["name"],
+            "url": profile["affiliation"].get("url"),
+        },
+        "sameAs": [link["url"] for link in profile.get("links", [])],
+        "knowsAbout": [i["name"] for i in profile.get("interests", [])],
+    }
+    if profile.get("orcid"):
+        data["identifier"] = f"https://orcid.org/{profile['orcid']}"
+    # "</" must not appear inside a <script> element.
+    return json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
+
+
+def qr_svg(url: str) -> str:
+    code = segno.make(url, error="m")
+    return code.svg_inline(scale=1, border=2, dark="#2E0A3F", light="#FFFFFF",
+                           omitsize=True, svgclass="qr", lineclass=None)
+
+
+def robots_txt(site) -> str:
+    ai = site["ai"]
+    lines = ["User-agent: *", "Allow: /", ""]
+    if ai.get("reserve_tdm_rights"):
+        lines.append("# Text-and-data-mining rights are reserved (Directive (EU) 2019/790, Art. 4(3)).")
+        lines.append("# AI training crawlers: please stay out.")
+        for agent in ai.get("training_crawlers", []):
+            lines += [f"User-agent: {agent}", "Disallow: /", ""]
+    lines.append(f"Sitemap: {site['url']}/sitemap.xml")
+    return "\n".join(lines) + "\n"
+
+
+def sitemap_xml(site, paths, today) -> str:
+    urls = "\n".join(
+        f"  <url><loc>{site['url']}{p}</loc><lastmod>{today.isoformat()}</lastmod></url>" for p in paths
+    )
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"{urls}\n</urlset>\n")
+
+
+def asset_version() -> str:
+    digest = hashlib.sha1()
+    for path in sorted(STATIC.rglob("*")):
+        if path.is_file() and path.suffix in (".css", ".js"):
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:8]
+
+
+# ----------------------------------------------------------------- build ---
+
+def build() -> list[str]:
+    site = load("site.yml")
+    profile = load("profile.yml")
+    experience = load("experience.yml")
+    activities = load("activities.yml")
+    notes: list[str] = []
+
+    site["url"] = site["url"].rstrip("/")
+    ai = site.setdefault("ai", {})
+    fill([ai], assisted=False, tool="a generative AI assistant", assisted_on=None, reviewed_on=None,
+         synthetic_media=False, reserve_tdm_rights=False, training_crawlers=[])
+    fill([profile], photo=None, orcid=None, links=[], interests=[], bio=[])
+    fill([profile["affiliation"]], url=None)
+    for group in ("positions", "industry"):
+        experience[group] = fill(experience.get(group), start=None, end=None, detail=None, place=None)
+    for group in ("education", "qualifications"):
+        experience[group] = fill(experience.get(group), detail=None, org=None)
+    activities["software"] = fill(activities.get("software"), role=None, paper=None)
+    activities["teaching"] = fill(activities.get("teaching"), level=None, org=None)
+    activities["projects"] = fill(activities.get("projects"), role=None, summary=None)
+    activities["service"] = fill(activities.get("service"))
+    reviewed = ai.get("reviewed_on")
+    if reviewed and not isinstance(reviewed, dt.date):
+        raise ContentError("site.yml: ai.reviewed_on must be a date written as YYYY-MM-DD (no quotes).")
+    if ai.get("assisted") and not reviewed:
+        notes.append("AI notice says 'author review pending'. After you have checked every page, "
+                     "set ai.reviewed_on in content/site.yml.")
+
+    pubs, drafts = prepare_publications(load("publications.yml"), profile["name"])
+    if drafts:
+        notes.append(f"{drafts} draft publication(s) are hidden. Remove 'draft: true' to publish them.")
+    plot = timeline(pubs)
+    for pub in pubs:
+        pub["colour"] = plot["colours"][pub["year"]]
+
+    by_doi = {p["doi"].lower(): p for p in pubs if p["doi"]}
+    for tool in activities.get("software", []):
+        tool["paper_pub"] = by_doi.get(str(tool.get("paper", "")).lower())
+
+    for group in ("positions", "industry"):
+        for entry in experience.get(group, []):
+            entry["period"] = period(entry.get("start"), entry.get("end"))
+            if not entry.get("start"):
+                notes.append(f"experience.yml: '{entry['role']}, {entry['org']}' has no start year.")
+        experience[group] = sorted(experience.get(group, []), key=newest_first, reverse=True)
+
+    years = []
+    for column in reversed(plot["columns"]):
+        if column["pubs"]:
+            years.append({**column, "pubs": sorted(column["pubs"], key=lambda p: p["order"])})
+
+    by_type = []
+    for kind, (_, chip, heading, _) in PUB_TYPES.items():
+        group = [p for p in pubs if p["type"] == kind]
+        if group:
+            by_type.append({"type": kind, "chip": chip, "heading": heading, "pubs": group})
+
+    today = dt.date.today()
+    photo = profile.get("photo")
+    if photo and not (STATIC / photo.lstrip("/")).exists():
+        raise ContentError(f"profile.yml: photo '{photo}' was not found under static/.")
+
+    context = {
+        "site": site,
+        "profile": profile,
+        "experience": experience,
+        "activities": activities,
+        "pubs": pubs,
+        "selected": [p for p in pubs if p.get("selected")],
+        "years": years,
+        "by_type": by_type,
+        "pub_types": [{"type": g["type"], "label": g["chip"], "count": len(g["pubs"])} for g in by_type],
+        "plot": plot,
+        "qr": Markup(qr_svg(site["url"] + "/")),
+        "json_ld": Markup(json_ld(profile, site)),
+        "today": today,
+        "today_long": f"{today.day} {MONTHS[today.month - 1]} {today.year}",
+        "reviewed_long": f"{reviewed.day} {MONTHS[reviewed.month - 1]} {reviewed.year}" if reviewed else None,
+        "version": asset_version(),
+        "vcard_file": f"{slugify(profile['name'])}.vcf",
+    }
+
+    env = Environment(
+        loader=FileSystemLoader(TEMPLATES),
+        autoescape=select_autoescape(["html"]),
+        undefined=StrictUndefined,
+        trim_blocks=True,
+        lstrip_blocks=True,
+    )
+
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    shutil.copytree(STATIC, OUT)
+
+    pages = {
+        "index.html": ("index.html", "/"),
+        "publications.html": ("publications/index.html", "/publications/"),
+        "cv.html": ("cv/index.html", "/cv/"),
+        "ai-and-privacy.html": ("ai-and-privacy/index.html", "/ai-and-privacy/"),
+        "404.html": ("404.html", "/404.html"),
+    }
+    for template, (target, path) in pages.items():
+        html = env.get_template(template).render(**context, path=path)
+        destination = OUT / target
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(html, encoding="utf-8")
+
+    reserved = 1 if ai.get("reserve_tdm_rights") else 0
+    (OUT / ".well-known").mkdir(exist_ok=True)
+    (OUT / ".well-known" / "tdmrep.json").write_text(
+        json.dumps([{"location": "/*", "tdm-reservation": reserved}], indent=2) + "\n", encoding="utf-8")
+    (OUT / context["vcard_file"]).write_text(vcard(profile, site), encoding="utf-8", newline="")
+    (OUT / "publications.bib").write_text("\n\n".join(p["bibtex"] for p in pubs) + "\n", encoding="utf-8")
+    (OUT / "robots.txt").write_text(robots_txt(site), encoding="utf-8")
+    (OUT / "sitemap.xml").write_text(
+        sitemap_xml(site, [p for _, p in pages.values() if p != "/404.html"], today), encoding="utf-8")
+    (OUT / ".nojekyll").write_text("", encoding="utf-8")
+
+    print(f"Built {len(pages)} pages and {len(pubs)} publications into {OUT.relative_to(ROOT)}/")
+    return notes
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--serve", action="store_true", help="preview on http://localhost:8000 after building")
+    args = parser.parse_args()
+    try:
+        notes = build()
+    except ContentError as exc:
+        print(f"\nCould not build the site.\n{exc}", file=sys.stderr)
+        return 1
+    for note in notes:
+        print(f"note: {note}")
+    if args.serve:
+        import functools
+        import http.server
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(OUT))
+        print("Preview on http://localhost:8000 (Ctrl+C to stop)")
+        with http.server.ThreadingHTTPServer(("127.0.0.1", 8000), handler) as server:
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

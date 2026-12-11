@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% from "macros.html" import authors, venue %}
+
+{% block title %}Curriculum vitae, {{ profile.name }}{% endblock %}
+{% block description %}Curriculum vitae of {{ profile.name }}, {{ profile.role }} at {{ profile.affiliation.name }}.{% endblock %}
+{% block body_class %}cv{% endblock %}
+
+{% block main %}
+<header class="page-head cv__head">
+  <div>
+    <h1>{{ profile.name }}</h1>
+    <p class="lede">{{ profile.role }}, {{ profile.affiliation.name }}</p>
+    <p class="cv__contact">
+      <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+      <a href="{{ site.url }}/">{{ site.url|replace("https://", "") }}</a>
+      {% if profile.orcid %}<span>ORCID {{ profile.orcid }}</span>{% endif %}
+    </p>
+  </div>
+  <p class="cv__print js-only">
+    <button type="button" class="btn btn--line" data-print>Print or save as PDF</button>
+  </p>
+</header>
+
+<section class="section" aria-labelledby="cv-positions">
+  <h2 id="cv-positions">Academic positions</h2>
+  <ol class="timeline">
+    {% for job in experience.positions %}
+    <li>
+      <p class="timeline__when">{{ job.period }}</p>
+      <div>
+        <h3 class="timeline__what">{{ job.role }}</h3>
+        <p class="timeline__where">{{ job.org }}{% if job.place %}, {{ job.place }}{% endif %}</p>
+        {% if job.detail %}<p class="timeline__detail">{{ job.detail }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+    {% for item in experience.qualifications %}
+    <li>
+      <p class="timeline__when">{{ item.year }}</p>
+      <div>
+        <h3 class="timeline__what">{{ item.title }}</h3>
+        {% if item.detail %}<p class="timeline__detail">{{ item.detail }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="section" aria-labelledby="cv-education">
+  <h2 id="cv-education">Education</h2>
+  <ol class="timeline">
+    {% for item in experience.education %}
+    <li>
+      <p class="timeline__when">{{ item.year }}</p>
+      <div>
+        <h3 class="timeline__what">{{ item.title }}</h3>
+        <p class="timeline__where">{{ item.org }}</p>
+        {% if item.detail %}<p class="timeline__detail">{{ item.detail }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% if experience.industry %}
+<section class="section" aria-labelledby="cv-industry">
+  <h2 id="cv-industry">Industry experience</h2>
+  <ol class="timeline">
+    {% for job in experience.industry %}
+    <li>
+      <p class="timeline__when">{{ job.period }}</p>
+      <div>
+        <h3 class="timeline__what">{{ job.role }}</h3>
+        <p class="timeline__where">{{ job.org }}</p>
+        {% if job.detail %}<p class="timeline__detail">{{ job.detail }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+<section class="section" aria-labelledby="cv-interests">
+  <h2 id="cv-interests">Research interests</h2>
+  <p class="cv__line">{% for item in profile.interests %}{{ item.name }}{{ "; " if not loop.last else "." }}{% endfor %}</p>
+</section>
+
+<section class="section" aria-labelledby="cv-software">
+  <h2 id="cv-software">Software</h2>
+  <ul class="cv__list">
+    {% for tool in activities.software %}
+    <li><strong>{{ tool.name }}</strong> ({{ tool.role|lower }}). {{ tool.summary }} <a href="{{ tool.url }}">{{ tool.url|replace("https://", "") }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="cv-teaching">
+  <h2 id="cv-teaching">Teaching</h2>
+  <ul class="cv__list">
+    {% for item in activities.teaching %}
+    <li>{{ item.course }}. {{ item.level }}{% if item.org %}, {{ item.org }}{% endif %}.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="cv-service">
+  <h2 id="cv-service">Service</h2>
+  <ul class="cv__list">
+    {% for group in activities.service %}{% for item in group["items"] %}
+    <li>{{ item.role }}, {{ item.what }}, {{ item.when }}.</li>
+    {% endfor %}{% endfor %}
+  </ul>
+</section>
+
+{% if activities.projects %}
+<section class="section" aria-labelledby="cv-projects">
+  <h2 id="cv-projects">Projects</h2>
+  <ul class="cv__list">
+    {% for item in activities.projects %}
+    <li><strong>{{ item.name }}</strong>. {{ item.role }}.{% if item.summary %} {{ item.summary }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="section" aria-labelledby="cv-pubs">
+  <h2 id="cv-pubs">Publications</h2>
+  <div class="stack">
+    {% for group in by_type %}
+    <h3 class="sub{{ ' sub--first' if loop.first }}">{{ group.heading }}</h3>
+    <ol class="cv__refs">
+      {% for pub in group.pubs %}
+      <li>{{ authors(pub) }}. {{ pub.title }}{{ "." if not pub.title.endswith("?") }} {{ venue(pub) }}, {{ pub.year }}.{% if pub.doi %} <a href="{{ pub.href }}">doi:{{ pub.doi }}</a>{% endif %}</li>
+      {% endfor %}
+    </ol>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
