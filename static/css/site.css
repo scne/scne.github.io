@@ -359,7 +359,7 @@ html:not(.js) .js-only { display: none; }
 
 /* ------------------------------------------------------------- print --- */
 @media print {
-  :root { --paper: #fff; --ink: #000; --muted: #333; --rule: #bbb; --link: #000; --wash: #fff; }
+  :root, :root[data-theme], :root:not([data-theme="light"]) { color-scheme: light; --paper: #fff; --ink: #000; --muted: #333; --rule: #bbb; --link: #000; --wash: #fff; }
   body { font-size: 10.5pt; line-height: 1.4; }
   .top, .foot, .skip, .cv__print, .filters, .panel, .theme, .bib, .more { display: none !important; }
   .wrap { max-width: none; padding: 0; }
