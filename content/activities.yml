@@ -18,6 +18,15 @@ software:
     url: https://github.com/sisinflab/Ducho
     paper: 10.1145/3581783.3613458
 
+  - name: Ducho 2.0
+    role: Co-author
+    summary: >-
+      The second version of Ducho. It adds custom extraction models, support
+      for large models that are multimodal by design, and optimised data
+      loading and storage.
+    url: https://github.com/sisinflab/Ducho
+    paper: 10.1145/3589335.3651440
+
   - name: DataRec
     role: Co-author
     summary: >-

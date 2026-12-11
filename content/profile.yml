@@ -1,4 +1,4 @@
-# Who you are. This feeds the card, the About section, the CV page,
+# Who you are. This feeds the home page, the CV page,
 # the vCard ("Save contact") and the structured data for search engines.
 
 name: Claudio Pomo
@@ -10,12 +10,6 @@ role: Associate Professor
 affiliation:
   name: Università eCampus
   url: https://www.uniecampus.it
-
-# One sentence, shown on the card.
-tagline: >-
-  I study how recommender systems are built and evaluated, with a focus on
-  reproducible benchmarks, graph and multimodal models, and responsible
-  personalisation.
 
 email: claudio.pomo@uniecampus.it
 

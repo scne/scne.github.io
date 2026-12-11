@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import pub_item, dotplot %}
+{% from "macros.html" import pub_item %}
 
 {% block title %}{{ profile.name }}, {{ profile.role }} at {{ profile.affiliation.name }}{% endblock %}
 
@@ -10,43 +10,23 @@
 {% endblock %}
 
 {% block main %}
-<section class="card" aria-labelledby="name">
-  <div class="card__id">
-    {% if profile.photo %}
-    <img class="card__photo" src="{{ profile.photo }}" alt="Portrait of {{ profile.name }}" width="112" height="112">
-    {% endif %}
-    <h1 id="name">{{ profile.name }}</h1>
-    <p class="card__role">
-      {{ profile.role }},
-      {% if profile.affiliation.url %}<a href="{{ profile.affiliation.url }}">{{ profile.affiliation.name }}</a>{% else %}{{ profile.affiliation.name }}{% endif %}
-    </p>
-    <p class="card__tagline">{{ profile.tagline }}</p>
-
-    <p class="card__mail"><a href="mailto:{{ profile.email }}">{{ profile.email }}</a></p>
-    <ul class="card__actions">
-      <li><a class="btn btn--solid" href="/{{ vcard_file }}" download>Save contact</a></li>
-      <li><a class="btn" href="/cv/">View CV</a></li>
-    </ul>
-    <ul class="card__links" aria-label="Profiles">
-      {% for link in profile.links %}
-      <li><a href="{{ link.url }}" rel="me">{{ link.label }}</a></li>
-      {% endfor %}
-    </ul>
-  </div>
-
-  <figure class="card__qr">
-    {{ qr }}
-    <figcaption>Scan to open this card on your phone</figcaption>
-  </figure>
-
-  <a class="card__plot" href="/publications/">
-    {{ dotplot(plot) }}
-    <span class="card__plotnote">
-      <span>{{ pubs|length }} publications since {{ plot.first }}, one dot each. Filled dots are journal and conference papers.</span>
-      <span class="card__plotlink">Browse all publications</span>
-    </span>
-  </a>
-</section>
+<header class="page-head">
+  {% if profile.photo %}
+  <img class="home__photo" src="{{ profile.photo }}" alt="Portrait of {{ profile.name }}" width="112" height="112">
+  {% endif %}
+  <h1>{{ profile.name }}</h1>
+  <p class="lede">
+    {{ profile.role }},
+    {% if profile.affiliation.url %}<a href="{{ profile.affiliation.url }}">{{ profile.affiliation.name }}</a>{% else %}{{ profile.affiliation.name }}{% endif %}
+  </p>
+  <ul class="linkrow" aria-label="Contact and profiles">
+    <li><a href="mailto:{{ profile.email }}">{{ profile.email }}</a></li>
+    {% for link in profile.links %}
+    <li><a href="{{ link.url }}" rel="me">{{ link.label }}</a></li>
+    {% endfor %}
+    <li><a href="/{{ vcard_file }}" download>Save contact</a></li>
+  </ul>
+</header>
 
 <section class="section" id="about" aria-labelledby="about-h">
   <h2 id="about-h">About</h2>
