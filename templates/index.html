@@ -167,7 +167,8 @@
     {% for item in activities.teaching %}
     <li class="row">
       <h3 class="row__title">{{ item.course }}</h3>
-      <p class="row__meta">{{ item.level }}{% if item.org %}, {{ item.org }}{% endif %}</p>
+      {% set meta = [item.level, item.org]|select|join(", ") %}
+      {% if meta %}<p class="row__meta">{{ meta }}</p>{% endif %}
     </li>
     {% endfor %}
   </ul>

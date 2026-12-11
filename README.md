@@ -56,18 +56,18 @@ published paper), which is why nothing is published automatically.
 
 Set `selected: true` on a publication to feature it on the home page.
 
-## AI Act and privacy checklist
+## AI Act checklist
 
 The site is built to stay on the right side of Article 50 of the EU AI Act
 (Regulation (EU) 2024/1689, transparency duties applicable since 2 August
-2026) and to need no cookie banner.
+2026).
 
 What is already in place:
 
-- **No AI system faces the visitor.** No chatbot, recommender or profiling,
-  so the duty to announce an AI interaction (Art. 50(1)) does not arise.
+- **No AI system faces the visitor.** No chatbot or recommender, so the duty
+  to announce an AI interaction (Art. 50(1)) does not arise.
 - **AI assistance is disclosed** in the footer of every page and on
-  `/ai-and-privacy/`. The wording follows `ai.reviewed_on` in
+  `/ai-transparency/`. The wording follows `ai.reviewed_on` in
   `content/site.yml`: until you set a date it says "author review pending";
   after that it states that you reviewed the content and hold editorial
   responsibility, which is the condition under which AI-drafted text needs no
@@ -80,8 +80,6 @@ What is already in place:
   Art. 4(3), the reservation that AI model providers must honour under AI Act
   Art. 53(1)(c)). It drives `/.well-known/tdmrep.json`, a meta tag and
   `robots.txt`.
-- **Privacy.** No cookies, no analytics, no third-party requests: fonts and
-  scripts are served from the site itself.
 - **Accessibility.** Keyboard and screen-reader friendly, reduced-motion
   aware, contrast checked in light and dark mode.
 
@@ -91,8 +89,6 @@ What would change the picture, and what to do then:
   at first contact.
 - You publish AI-written text on matters of public interest without reviewing
   it: label it as AI-generated.
-- You add analytics, embeds or anything that sets cookies: update
-  `/ai-and-privacy/` and check whether consent is needed.
 
 This is a practical checklist, not legal advice.
 

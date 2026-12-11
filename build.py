@@ -439,7 +439,7 @@ def build() -> list[str]:
         "index.html": ("index.html", "/"),
         "publications.html": ("publications/index.html", "/publications/"),
         "cv.html": ("cv/index.html", "/cv/"),
-        "ai-and-privacy.html": ("ai-and-privacy/index.html", "/ai-and-privacy/"),
+        "ai-transparency.html": ("ai-transparency/index.html", "/ai-transparency/"),
         "404.html": ("404.html", "/404.html"),
     }
     for template, (target, path) in pages.items():

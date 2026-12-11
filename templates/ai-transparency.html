@@ -1,14 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}AI and privacy, {{ profile.name }}{% endblock %}
-{% block description %}How artificial intelligence was used to make this site, what the site does with your data, and how AI systems may use its content.{% endblock %}
+{% block title %}AI transparency, {{ profile.name }}{% endblock %}
+{% block description %}How artificial intelligence was used to make this site, and how AI systems may use its content.{% endblock %}
 
 {% block main %}
 <header class="page-head">
-  <h1>AI and privacy</h1>
+  <h1>AI transparency</h1>
   <p class="lede">
-    How artificial intelligence was used to make this site, and what the site does with your data.
-    The short version: nothing happens behind your back.
+    How artificial intelligence was used to make this site, and how AI systems may use its content.
   </p>
 </header>
 
@@ -16,9 +15,9 @@
   <h2 id="ai-here">AI on this site</h2>
   <div class="prose">
     <p>
-      No AI system runs on this site. There is no chatbot, no recommender, no personalisation and no
-      profiling. There is no emotion recognition and no biometric categorisation. Every page is a static
-      file, and every visitor sees the same content.
+      No AI system runs on this site. There is no chatbot, no recommender and no personalisation. There
+      is no emotion recognition and no biometric categorisation. Every page is a static file, and every
+      visitor sees the same content.
     </p>
   </div>
 </section>
@@ -107,33 +106,6 @@
       It covers this site only. The papers linked from it remain under the licences of their publishers.
     </p>
     {% endif %}
-  </div>
-</section>
-
-<section class="section" aria-labelledby="privacy">
-  <h2 id="privacy">Privacy</h2>
-  <div class="prose">
-    <p>
-      This site sets no cookies and runs no analytics. Fonts, styles and scripts are served by the site
-      itself, so opening a page contacts no third party.
-    </p>
-    <p>
-      If you switch between the light and dark theme, your choice is saved in your browser. It never
-      leaves your device.
-    </p>
-    <p>
-      The site is hosted on GitHub Pages. Like any web host, GitHub may log technical data such as your
-      IP address. See the
-      <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.
-    </p>
-    <p>
-      Links to publishers, Google Scholar, LinkedIn and other sites are plain links. Those sites apply
-      their own policies once you follow them.
-    </p>
-    <p>
-      For any question about personal data, write to
-      <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>.
-    </p>
   </div>
 </section>
 
