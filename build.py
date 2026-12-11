@@ -175,7 +175,7 @@ def bibtex(pub) -> str:
         ("author", " and ".join(pub["authors"])),
         ("title", "{" + pub["title"] + "}"),
     ]
-    venue = pub.get("venue")
+    venue = pub.get("venue") or ""
     if kind == "article":
         fields.append(("journal", venue))
     elif kind in ("inproceedings", "incollection"):
