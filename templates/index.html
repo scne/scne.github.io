@@ -10,12 +10,11 @@
 {% endblock %}
 
 {% block main %}
-<header class="page-head">
+<header class="intro">
   {% if profile.photo %}
-  <img class="home__photo" src="{{ profile.photo }}" alt="Portrait of {{ profile.name }}" width="112" height="112">
+  <img class="intro__photo" src="{{ profile.photo }}" alt="Portrait of {{ profile.name }}" width="96" height="96">
   {% endif %}
-  <h1>{{ profile.name }}</h1>
-  <p class="lede">
+  <p class="intro__role">
     {{ profile.role }},
     {% if profile.affiliation.url %}<a href="{{ profile.affiliation.url }}">{{ profile.affiliation.name }}</a>{% else %}{{ profile.affiliation.name }}{% endif %}
   </p>
@@ -53,7 +52,7 @@
       {% endfor %}
     </ol>
     {% if news|length > 3 %}
-    <p class="more"><a class="btn btn--line" href="/news/">All news</a></p>
+    <p class="more"><a href="/news/">All news</a></p>
     {% endif %}
   </div>
 </section>
@@ -79,7 +78,7 @@
       {{ pub_item(pub, level=3, year=true) }}
       {% endfor %}
     </ul>
-    <p class="more"><a class="btn btn--line" href="/publications/">All {{ pubs|length }} publications</a></p>
+    <p class="more"><a href="/publications/">All {{ pubs|length }} publications</a></p>
   </div>
 </section>
 

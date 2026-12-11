@@ -8,14 +8,12 @@
   <meta name="author" content="{{ profile.name }}">
   <link rel="canonical" href="{{ site.url }}{{ path }}">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#2E0A3F">
 
   <meta property="og:type" content="{% block og_type %}profile{% endblock %}">
   <meta property="og:title" content="{{ self.title() }}">
   <meta property="og:description" content="{{ self.description() }}">
   <meta property="og:url" content="{{ site.url }}{{ path }}">
-  <meta property="og:image" content="{{ site.url }}/img/card.png">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:card" content="summary">
 
   {# Text-and-data-mining reservation, see content/site.yml (TDM Reservation Protocol). #}
   <meta name="tdm-reservation" content="{{ 1 if site.ai.reserve_tdm_rights else 0 }}">
@@ -41,7 +39,11 @@
 
   <header class="top">
     <div class="wrap top__in">
-      <a class="top__home" href="/"{% if path == "/" %} aria-current="page"{% endif %}>{{ profile.name }}</a>
+      {% if path == "/" %}
+      <h1 class="top__name"><a class="top__home" href="/" aria-current="page">{{ profile.name }}</a></h1>
+      {% else %}
+      <a class="top__home" href="/">{{ profile.name }}</a>
+      {% endif %}
       <nav aria-label="Main">
         <ul class="top__nav">
           {% for item in site.nav %}

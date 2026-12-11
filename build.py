@@ -46,18 +46,6 @@ PUB_TYPES = {
     "organisation": ("Overview", "Overviews", "Challenge, workshop and tutorial overviews", "inproceedings"),
     "thesis": ("Thesis", "Thesis", "Thesis", "phdthesis"),
 }
-# Peer-reviewed archival work is drawn as a filled dot, the rest as a ring.
-SOLID_TYPES = {"journal", "conference"}
-
-# Eleven samples of the viridis colour map (matplotlib), t = 0.0 .. 1.0.
-VIRIDIS = [
-    "#440154", "#482475", "#414487", "#355F8D", "#2A788E", "#21918C",
-    "#22A884", "#44BF70", "#7AD151", "#BDDF26", "#FDE725",
-]
-# Years are mapped onto the upper part of the scale so that even the earliest
-# year stays visible on the dark panel of the plot.
-VIRIDIS_FLOOR = 0.30
-
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 
@@ -93,23 +81,6 @@ def ascii_fold(text: str) -> str:
 def slugify(text: str, limit: int = 60) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", ascii_fold(text).lower()).strip("-")
     return slug[:limit].rstrip("-")
-
-
-def viridis(t: float) -> str:
-    t = min(max(t, 0.0), 1.0) * (len(VIRIDIS) - 1)
-    i = min(int(t), len(VIRIDIS) - 2)
-    f = t - i
-    a, b = VIRIDIS[i], VIRIDIS[i + 1]
-    rgb = [round(int(a[k:k + 2], 16) * (1 - f) + int(b[k:k + 2], 16) * f) for k in (1, 3, 5)]
-    return "#{:02X}{:02X}{:02X}".format(*rgb)
-
-
-def year_colours(first: int, last: int) -> dict[int, str]:
-    span = max(last - first, 1)
-    return {
-        y: viridis(VIRIDIS_FLOOR + (1 - VIRIDIS_FLOOR) * (y - first) / span)
-        for y in range(first, last + 1)
-    }
 
 
 def parse_when(value) -> tuple[int, int | None] | None:
@@ -226,7 +197,6 @@ def prepare_publications(raw, owner: str):
         fill([pub], venue=None, short=None, url=None, code=None, selected=False)
         pub["href"] = f"https://doi.org/{doi}" if doi else pub.get("url")
         pub["type_label"] = PUB_TYPES[pub["type"]][0]
-        pub["solid"] = pub["type"] in SOLID_TYPES
         pub["key"] = bibtex_key(pub, taken_keys)
         pub["id"] = pub["key"]
         pub["bibtex"] = bibtex(pub)
@@ -239,27 +209,6 @@ def prepare_publications(raw, owner: str):
 
     pubs.sort(key=lambda p: (-p["year"], p["order"]))
     return pubs, drafts
-
-
-def timeline(pubs):
-    """Per-year columns for the dot plot, plus the matching colour bar."""
-    first, last = min(p["year"] for p in pubs), max(p["year"] for p in pubs)
-    colours = year_colours(first, last)
-    columns = []
-    for year in range(first, last + 1):
-        mine = [p for p in pubs if p["year"] == year]
-        mine.sort(key=lambda p: (not p["solid"], p["order"]))
-        columns.append({
-            "year": year,
-            "colour": colours[year],
-            "count": len(mine),
-            "solid": sum(p["solid"] for p in mine),
-            "pubs": mine,
-        })
-    n = len(columns)
-    stops = ", ".join(f"{c['colour']} {100 * (i + 0.5) / n:.2f}%" for i, c in enumerate(columns))
-    return {"columns": columns, "gradient": f"linear-gradient(to right, {stops})",
-            "first": first, "last": last, "colours": colours}
 
 
 # ------------------------------------------------------------------ news ---
@@ -452,12 +401,9 @@ def build() -> list[str]:
     pubs, drafts = prepare_publications(load("publications.yml"), profile["name"])
     if drafts:
         notes.append(f"{drafts} draft publication(s) are hidden. Remove 'draft: true' to publish them.")
-    plot = timeline(pubs)
     news, news_drafts = load_news()
     if news_drafts:
         notes.append(f"{news_drafts} draft news post(s) are hidden. Remove 'draft: true' to publish them.")
-    for pub in pubs:
-        pub["colour"] = plot["colours"][pub["year"]]
 
     by_doi = {p["doi"].lower(): p for p in pubs if p["doi"]}
     for tool in activities.get("software", []):
@@ -470,10 +416,10 @@ def build() -> list[str]:
                 notes.append(f"experience.yml: '{entry['role']}, {entry['org']}' has no start year.")
         experience[group] = sorted(experience.get(group, []), key=newest_first, reverse=True)
 
-    years = []
-    for column in reversed(plot["columns"]):
-        if column["pubs"]:
-            years.append({**column, "pubs": sorted(column["pubs"], key=lambda p: p["order"])})
+    years = [
+        {"year": year, "pubs": [p for p in pubs if p["year"] == year]}
+        for year in sorted({p["year"] for p in pubs}, reverse=True)
+    ]
 
     by_type = []
     for kind, (_, chip, heading, _) in PUB_TYPES.items():
@@ -501,7 +447,8 @@ def build() -> list[str]:
         "years": years,
         "by_type": by_type,
         "pub_types": [{"type": g["type"], "label": g["chip"], "count": len(g["pubs"])} for g in by_type],
-        "plot": plot,
+        "first_year": min(p["year"] for p in pubs),
+        "last_year": max(p["year"] for p in pubs),
         "json_ld": Markup(json_ld(profile, site)),
         "today": today,
         "today_long": f"{today.day} {MONTHS[today.month - 1]} {today.year}",

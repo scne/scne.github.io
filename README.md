@@ -117,20 +117,17 @@ This is a practical checklist, not legal advice.
 ```
 content/      the data (YAML) and the news posts (Markdown)
 templates/    Jinja2 templates, one per page
-static/       CSS, a little JavaScript, fonts, images
+static/       CSS, a little JavaScript, fonts
 tools/        optional helper (publication sync)
 build.py      content + templates + static -> _site/
 ```
 
-Design notes: the Libertinus family (the typefaces of ACM proceedings) for all
-text, and the viridis colour scale reserved for one job, showing time. Each
-dot on the publications page is a publication, coloured by year.
-
-`static/img/card.png` is the preview image shown when the site is shared on
-LinkedIn, Slack and similar. Replace the file to change it.
+Design notes: deliberately plain. One type family (Libertinus, the typefaces
+of ACM proceedings), black on white, one link colour, a light and a dark
+theme, no images.
 
 ## Credits
 
-Fonts: Libertinus Serif, Libertinus Serif Display and Libertinus Sans, under
+Fonts: Libertinus Serif and Libertinus Sans, under
 the SIL Open Font License (see `static/fonts/LICENSE.txt`). Publication
 metadata: OpenAlex (CC0). Layout and code drafted with Claude (Anthropic).
