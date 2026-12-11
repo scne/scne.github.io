@@ -197,7 +197,7 @@
   <ul class="rows rows--tight">
     {% for item in activities.projects %}
     <li class="row">
-      <h3 class="row__title">{{ item.name }}</h3>
+      <h3 class="row__title">{% if item.url %}<a href="{{ item.url }}">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</h3>
       <p class="row__meta">{{ item.role }}</p>
       {% if item.summary %}<p class="row__text">{{ item.summary }}</p>{% endif %}
     </li>

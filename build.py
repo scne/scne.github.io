@@ -360,7 +360,7 @@ def build() -> list[str]:
         experience[group] = fill(experience.get(group), detail=None, org=None)
     activities["software"] = fill(activities.get("software"), role=None, paper=None)
     activities["teaching"] = fill(activities.get("teaching"), level=None, org=None)
-    activities["projects"] = fill(activities.get("projects"), role=None, summary=None)
+    activities["projects"] = fill(activities.get("projects"), role=None, summary=None, url=None)
     activities["service"] = fill(activities.get("service"))
     reviewed = ai.get("reviewed_on")
     if reviewed and not isinstance(reviewed, dt.date):
