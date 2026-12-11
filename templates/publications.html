@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "macros.html" import pub_item, dotplot %}
+
+{% block title %}Publications, {{ profile.name }}{% endblock %}
+{% block description %}All {{ pubs|length }} publications by {{ profile.name }}, {{ plot.first }} to {{ plot.last }}, with DOI links and BibTeX.{% endblock %}
+
+{% block main %}
+<header class="page-head">
+  <h1>Publications</h1>
+  <p class="lede">
+    {{ pubs|length }} works from {{ plot.first }} to {{ plot.last }}, with DOI links and BibTeX entries. Also on
+    {% for link in profile.links if link.id in ("scholar", "dblp", "orcid") %}<a href="{{ link.url }}">{{ link.label }}</a>{{ ", " if loop.revindex > 2 else (" and " if loop.revindex == 2 else ".") }}{% endfor %}
+
+  </p>
+</header>
+
+<section class="panel" aria-label="Publications per year">
+  {{ dotplot(plot, interactive=true) }}
+  <p class="panel__note">
+    One dot per publication. Filled dots are journal and conference papers, rings are everything else.
+    <span class="js-only">Select a year to filter the list.</span>
+  </p>
+</section>
+
+<div class="filters js-only" role="search" aria-label="Filter publications">
+  <div class="filters__types" role="group" aria-label="Type">
+    <button type="button" class="chip" data-type="" aria-pressed="true">All <span>{{ pubs|length }}</span></button>
+    {% for t in pub_types %}
+    <button type="button" class="chip" data-type="{{ t.type }}" aria-pressed="false">{{ t.label }} <span>{{ t.count }}</span></button>
+    {% endfor %}
+  </div>
+  <div class="filters__search">
+    <label for="q">Search title, author or venue</label>
+    <input id="q" type="search" autocomplete="off" spellcheck="false">
+  </div>
+  <p class="filters__status" role="status" data-status>Showing all {{ pubs|length }} publications.</p>
+</div>
+
+<div data-publications>
+  {% for group in years %}
+  <section class="section section--year" data-year-group="{{ group.year }}" aria-labelledby="y{{ group.year }}">
+    <h2 id="y{{ group.year }}"><span class="swatch" style="--c: {{ group.colour }}"></span>{{ group.year }}</h2>
+    <ul class="pubs">
+      {% for pub in group.pubs %}
+      {{ pub_item(pub, level=3, anchor=true) }}
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+  <p class="empty" data-empty hidden>
+    No publication matches these filters.
+    <button type="button" class="btn btn--line btn--small" data-reset>Clear filters</button>
+  </p>
+</div>
+{% endblock %}

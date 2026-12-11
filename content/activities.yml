@@ -1,0 +1,80 @@
+# Software, teaching, service and projects.
+
+software:
+  - name: Elliot
+    role: Lead developer
+    summary: >-
+      A framework for rigorous and reproducible recommender systems
+      evaluation. One configuration file drives data splitting,
+      hyperparameter search, model training and metrics.
+    url: https://github.com/sisinflab/elliot
+    paper: 10.1145/3404835.3463245
+
+  - name: Ducho
+    role: Co-author
+    summary: >-
+      A unified framework to extract multimodal features from images, text
+      and audio for recommendation.
+    url: https://github.com/sisinflab/Ducho
+    paper: 10.1145/3581783.3613458
+
+  - name: DataRec
+    role: Co-author
+    summary: >-
+      A Python library for standardised and reproducible data management in
+      recommender systems.
+    url: https://github.com/sisinflab/DataRec
+    paper: 10.1145/3726302.3730320
+
+# TODO: check this list and add institution and academic year where useful.
+teaching:
+  - course: Fundamentals of Computer Science
+    level: Bachelor, taught in English
+    org: Università eCampus
+  - course: Algorithms and Data Structures in Java
+    level: Bachelor
+  - course: MLOps, building machine learning pipelines
+    level: Master
+
+service:
+  - group: Challenges and workshops
+    items:
+      - what: ACM RecSys Challenge
+        role: Co-organiser
+        when: 2024, 2025, 2026
+      - what: "DaQuaMRec: International Workshop on Data Quality-Aware Multimodal Recommendation, at ACM RecSys"
+        role: Co-organiser
+        when: 2025, 2026
+      - what: Workshop on Agentic and Generative AI for E-Commerce, at ACM RecSys
+        role: Co-organiser
+        when: 2026
+      - what: "Rethinking Artistic Research in the Age of AI, workshop at AVI"
+        role: Co-organiser
+        when: 2026
+      - what: "EvalRS: Well-Rounded Recommender Systems for Real-World Deployments, at ACM KDD"
+        role: Co-organiser
+        when: 2023
+
+  - group: Editorial
+    items:
+      - what: "International Journal of Human-Computer Studies, special issue on re-centering the user in recommender system research"
+        role: Guest editor
+        when: 2026
+
+  - group: Tutorials
+    items:
+      - what: "Enhancing Reproducibility and Replicability in Information Retrieval, at ECIR"
+        role: Co-presenter
+        when: 2025
+      - what: "Pursuing Privacy in Recommender Systems, at ACM RecSys"
+        role: Co-presenter
+        when: 2021
+
+# TODO: add a one-line description, funder and years for each project.
+projects:
+  - name: APOLLON
+    role: Local research unit lead
+  - name: P+ARTS
+    role: Local research unit lead
+  - name: New KOCS ERA
+    role: Local research unit lead

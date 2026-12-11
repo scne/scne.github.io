@@ -1,0 +1,68 @@
+{# Shared building blocks. #}
+
+{% macro authors(pub) -%}
+  {% for a in pub.author_list %}{% if a.me %}<strong>{{ a.name }}</strong>{% else %}{{ a.name }}{% endif %}{{ ", " if not loop.last }}{% endfor %}
+{%- endmacro %}
+
+{% macro venue(pub) -%}
+  {% if pub.venue %}<cite>{{ pub.venue }}</cite>{% endif %}{% if pub.short %} ({{ pub.short }}){% endif %}
+{%- endmacro %}
+
+{# One publication. level = heading level of the title. #}
+{% macro pub_item(pub, level=3, anchor=false, year=false) %}
+<li class="pub"{% if anchor %} id="{{ pub.id }}" data-type="{{ pub.type }}" data-year="{{ pub.year }}" data-search="{{ pub.search }}"{% endif %}>
+  {% if year %}
+  <p class="pub__year"><span class="swatch" style="--c: {{ pub.colour }}"></span>{{ pub.year }}</p>
+  {% endif %}
+  <div class="pub__body">
+    <h{{ level }} class="pub__title">
+      {% if pub.href %}<a href="{{ pub.href }}">{{ pub.title }}</a>{% else %}{{ pub.title }}{% endif %}
+    </h{{ level }}>
+    <p class="pub__authors">{{ authors(pub) }}</p>
+    <p class="pub__venue"><span class="pub__type">{{ pub.type_label }}</span> {{ venue(pub) }}</p>
+    <div class="pub__links">
+      {% if pub.doi %}<a href="{{ pub.href }}" aria-label="DOI of {{ pub.title }}">DOI</a>{% endif %}
+      {% if pub.code %}<a href="{{ pub.code }}" aria-label="Code for {{ pub.title }}">Code</a>{% endif %}
+      <details class="bib">
+        <summary aria-label="BibTeX for {{ pub.title }}">BibTeX</summary>
+        <div class="bib__box">
+          <pre><code>{{ pub.bibtex }}</code></pre>
+          <button type="button" class="btn btn--small" data-copy>Copy</button>
+        </div>
+      </details>
+    </div>
+  </div>
+</li>
+{% endmacro %}
+
+{# Dot plot of publications per year sitting on a viridis colour bar.
+   interactive=true turns every year into a filter button. #}
+{% macro dotplot(plot, interactive=false) %}
+<div class="plot" style="--n: {{ plot.columns|length }}">
+  <div class="plot__cols">
+    {% set counter = namespace(i=0) %}
+    {% for c in plot.columns %}
+    <div class="plot__col" style="--c: {{ c.colour }}">
+      {% if interactive %}
+      <button type="button" class="plot__btn" data-year="{{ c.year }}" aria-pressed="false"
+              aria-label="{{ c.year }}, {{ c.count }} publication{{ 's' if c.count != 1 }}. Show only this year."{% if not c.count %} disabled{% endif %}>
+      {% endif %}
+        <span class="plot__dots" aria-hidden="true">
+          {% for p in c.pubs %}<i class="dot{{ ' dot--ring' if not p.solid }}" style="--i: {{ counter.i }}"></i>{% set counter.i = counter.i + 1 %}{% endfor %}
+        </span>
+      {% if interactive %}
+      </button>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <div class="plot__bar" style="background: {{ plot.gradient }}"></div>
+  <div class="plot__ticks" aria-hidden="true">
+    {% for c in plot.columns %}<span><span class="tick--long">{{ c.year }}</span><span class="tick--short">{{ "%02d"|format(c.year % 100) }}</span></span>{% endfor %}
+  </div>
+</div>
+<p class="visually-hidden">
+  Publications per year:
+  {% for c in plot.columns %}{{ c.year }}: {{ c.count }}{{ ", " if not loop.last else "." }}{% endfor %}
+</p>
+{% endmacro %}

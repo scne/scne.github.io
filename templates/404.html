@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found, {{ profile.name }}{% endblock %}
+
+{% block main %}
+<header class="page-head">
+  <h1>Page not found</h1>
+  <p class="lede">
+    This address does not exist, or it moved when the site was rebuilt.
+  </p>
+  <p class="more">
+    <a class="btn btn--line" href="/">Go to the home page</a>
+    <a class="btn btn--line" href="/publications/">See all publications</a>
+  </p>
+</header>
+{% endblock %}

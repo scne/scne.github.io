@@ -1,31 +1,120 @@
-A Github Pages template for academic websites. This was forked (then detached) by [Stuart Geiger](https://github.com/staeiou) from the [Minimal Mistakes Jekyll Theme](https://mmistakes.github.io/minimal-mistakes/), which is © 2016 Michael Rose and released under the MIT License. See LICENSE.md.
+# scne.github.io
 
-I think I've got things running smoothly and fixed some major bugs, but feel free to file issues or make pull requests if you want to improve the generic template / theme.
+Personal site of Claudio Pomo: an e-card, a publication list and a CV, all
+generated from a handful of YAML files.
 
-### Note: if you are using this repo and now get a notification about a security vulnerability, delete the Gemfile.lock file. 
+No theme, no framework, no JavaScript dependencies. One Python script turns
+`content/` into static HTML, and GitHub Actions publishes it.
 
-# Instructions
+## Edit the content
 
-1. Register a GitHub account if you don't have one and confirm your e-mail (required!)
-1. Fork [this repository](https://github.com/academicpages/academicpages.github.io) by clicking the "fork" button in the top right. 
-1. Go to the repository's settings (rightmost item in the tabs that start with "Code", should be below "Unwatch"). Rename the repository "[your GitHub username].github.io", which will also be your website's URL.
-1. Set site-wide configuration and create content & metadata (see below -- also see [this set of diffs](http://archive.is/3TPas) showing what files were changed to set up [an example site](https://getorg-testacct.github.io) for a user with the username "getorg-testacct")
-1. Upload any files (like PDFs, .zip files, etc.) to the files/ directory. They will appear at https://[your GitHub username].github.io/files/example.pdf.  
-1. Check status by going to the repository settings, in the "GitHub pages" section
-1. (Optional) Use the Jupyter notebooks or python scripts in the `markdown_generator` folder to generate markdown files for publications and talks from a TSV file.
+| To change                              | Edit                        |
+| -------------------------------------- | --------------------------- |
+| Name, role, bio, links, interests      | `content/profile.yml`       |
+| Positions, education, qualifications   | `content/experience.yml`    |
+| Publications                           | `content/publications.yml`  |
+| Software, teaching, service, projects  | `content/activities.yml`    |
+| Site address, menu, AI and TDM policy  | `content/site.yml`          |
 
-See more info at https://academicpages.github.io/
+Commit and push to `master`. The site rebuilds in about a minute.
 
-## To run locally (not on GitHub Pages, to serve on your own computer)
+The same data feeds the home page, `/publications/`, `/cv/` (print it to get a
+PDF), the vCard behind "Save contact", `publications.bib` and the structured
+data read by search engines. Lines marked `TODO` in the YAML files are the
+places where a detail is still missing.
 
-1. Clone the repository and made updates as detailed above
-1. Make sure you have ruby-dev, bundler, and nodejs installed: `sudo apt install ruby-dev ruby-bundler nodejs`
-1. Run `bundle clean` to clean up the directory (no need to run `--force`)
-1. Run `bundle install` to install ruby dependencies. If you get errors, delete Gemfile.lock and try again.
-1. Run `bundle exec jekyll liveserve` to generate the HTML and serve it from `localhost:4000` the local server will automatically rebuild and refresh the pages on change.
+To add a portrait, put a square image in `static/img/` and set
+`photo: /img/your-file.jpg` in `content/profile.yml`.
 
-# Changelog -- bugfixes and enhancements
+## Preview on your computer
 
-There is one logistical issue with a ready-to-fork template theme like academic pages that makes it a little tricky to get bug fixes and updates to the core theme. If you fork this repository, customize it, then pull again, you'll probably get merge conflicts. If you want to save your various .yml configuration files and markdown files, you can delete the repository and fork it again. Or you can manually patch. 
+```
+pip install -r requirements.txt
+python build.py --serve
+```
 
-To support this, all changes to the underlying code appear as a closed issue with the tag 'code change' -- get the list [here](https://github.com/academicpages/academicpages.github.io/issues?q=is%3Aclosed%20is%3Aissue%20label%3A%22code%20change%22%20). Each issue thread includes a comment linking to the single commit or a diff across multiple commits, so those with forked repositories can easily identify what they need to patch.
+Then open http://localhost:8000. If a YAML file has a problem, the build stops
+and says which entry to fix.
+
+## Publish (one-time setup)
+
+In the repository on GitHub, open **Settings > Pages** and set **Source** to
+**GitHub Actions**. From then on `.github/workflows/deploy.yml` builds and
+deploys on every push to `master`.
+
+## Keep publications up to date
+
+```
+python tools/sync_publications.py           # what is on OpenAlex but not here
+python tools/sync_publications.py --write   # add those records as drafts
+```
+
+Imported records carry `draft: true` and stay hidden until you check them and
+delete that line. Existing entries are never modified. OpenAlex metadata is
+sometimes rough (venue names, title capitals, preprints that duplicate a
+published paper), which is why nothing is published automatically.
+
+Set `selected: true` on a publication to feature it on the home page.
+
+## AI Act and privacy checklist
+
+The site is built to stay on the right side of Article 50 of the EU AI Act
+(Regulation (EU) 2024/1689, transparency duties applicable since 2 August
+2026) and to need no cookie banner.
+
+What is already in place:
+
+- **No AI system faces the visitor.** No chatbot, recommender or profiling,
+  so the duty to announce an AI interaction (Art. 50(1)) does not arise.
+- **AI assistance is disclosed** in the footer of every page and on
+  `/ai-and-privacy/`. The wording follows `ai.reviewed_on` in
+  `content/site.yml`: until you set a date it says "author review pending";
+  after that it states that you reviewed the content and hold editorial
+  responsibility, which is the condition under which AI-drafted text needs no
+  label (Art. 50(4)).
+- **No deepfakes.** If you ever add an AI-generated or AI-edited photo, audio
+  or video, set `ai.synthetic_media: true` and label the item where it
+  appears.
+- **Machine-readable policy for AI crawlers.** `ai.reserve_tdm_rights`
+  switches the text-and-data-mining opt-out (Directive (EU) 2019/790,
+  Art. 4(3), the reservation that AI model providers must honour under AI Act
+  Art. 53(1)(c)). It drives `/.well-known/tdmrep.json`, a meta tag and
+  `robots.txt`.
+- **Privacy.** No cookies, no analytics, no third-party requests: fonts and
+  scripts are served from the site itself.
+- **Accessibility.** Keyboard and screen-reader friendly, reduced-motion
+  aware, contrast checked in light and dark mode.
+
+What would change the picture, and what to do then:
+
+- You add a chatbot or any AI feature that talks to visitors: say so clearly
+  at first contact.
+- You publish AI-written text on matters of public interest without reviewing
+  it: label it as AI-generated.
+- You add analytics, embeds or anything that sets cookies: update
+  `/ai-and-privacy/` and check whether consent is needed.
+
+This is a practical checklist, not legal advice.
+
+## How it is put together
+
+```
+content/      the data (YAML)
+templates/    Jinja2 templates, one per page
+static/       CSS, a little JavaScript, fonts, images
+tools/        optional helpers (publication sync, share image)
+build.py      content + templates + static -> _site/
+```
+
+Design notes: the Libertinus family (the typefaces of ACM proceedings) for all
+text, and the viridis colour scale reserved for one job, showing time. Each
+dot on the card is a publication, coloured by year.
+
+`tools/make_card_image.py` regenerates `static/img/card.png`, the preview
+image used when the site is shared. It is optional and needs Playwright.
+
+## Credits
+
+Fonts: Libertinus Serif, Libertinus Serif Display and Libertinus Sans, under
+the SIL Open Font License (see `static/fonts/LICENSE.txt`). Publication
+metadata: OpenAlex (CC0). Layout and code drafted with Claude (Anthropic).
