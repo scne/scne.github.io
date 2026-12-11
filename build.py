@@ -332,7 +332,7 @@ def atom_feed(site, profile, posts) -> str:
         f"    <id>{site['url']}{post['path']}</id>\n"
         f"    <updated>{stamp(post['date'])}</updated>\n"
         + (f"    <summary>{esc(post['summary'])}</summary>\n" if post["summary"] else "")
-        + f"    <content type=\"html\">{esc(post['html'])}</content>\n"
+        + f"    <content type=\"html\" xml:base=\"{site['url']}{post['path']}\">{esc(post['html'])}</content>\n"
         "  </entry>\n"
         for post in posts
     )
