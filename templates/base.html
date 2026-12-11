@@ -10,7 +10,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#2E0A3F">
 
-  <meta property="og:type" content="profile">
+  <meta property="og:type" content="{% block og_type %}profile{% endblock %}">
   <meta property="og:title" content="{{ self.title() }}">
   <meta property="og:description" content="{{ self.description() }}">
   <meta property="og:url" content="{{ site.url }}{{ path }}">
@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="/css/site.css?v={{ version }}">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="text/vcard" href="/{{ vcard_file }}" title="{{ profile.name }}, contact card">
+  <link rel="alternate" type="application/atom+xml" href="/news/feed.xml" title="{{ profile.name }}, news">
   <script>
     // Apply a saved theme before the first paint. Nothing leaves the browser.
     document.documentElement.classList.add("js");
@@ -44,7 +45,7 @@
       <nav aria-label="Main">
         <ul class="top__nav">
           {% for item in site.nav %}
-          <li><a href="{{ item.href }}"{% if item.href == path %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+          <li><a href="{{ item.href }}"{% if item.href == path %} aria-current="page"{% elif item.href == "/news/" and path.startswith("/news/") %} aria-current="true"{% endif %}>{{ item.label }}</a></li>
           {% endfor %}
         </ul>
       </nav>

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }}, {{ profile.name }}{% endblock %}
+{% block description %}{{ post.summary or site.description }}{% endblock %}
+{% block og_type %}article{% endblock %}
+
+{% block main %}
+<article>
+  <header class="page-head page-head--post">
+    <h1>{{ post.title }}</h1>
+    <p class="post__meta">
+      <time datetime="{{ post.date.isoformat() }}">{{ post.date_long }}</time>
+    </p>
+  </header>
+
+  <div class="section section--post">
+    <p class="post__back"><a href="/news/">All news</a></p>
+    <div class="prose post__body">
+      {{ post.html }}
+    </div>
+  </div>
+</article>
+
+{% if post.newer or post.older %}
+<nav class="post__nav" aria-label="More news">
+  {% if post.newer %}
+  <p><span>Newer</span> <a href="{{ post.newer.path }}">{{ post.newer.title }}</a></p>
+  {% endif %}
+  {% if post.older %}
+  <p><span>Older</span> <a href="{{ post.older.path }}">{{ post.older.title }}</a></p>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

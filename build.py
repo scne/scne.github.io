@@ -7,9 +7,10 @@ Usage:
     python build.py            build into _site/
     python build.py --serve    build, then preview on http://localhost:8000
 
-Everything the site shows comes from the YAML files in content/. The same
-data feeds the home page, the publication list, the CV, the vCard, the
-BibTeX file and the structured data for search engines.
+Everything the site shows comes from the YAML files in content/, plus one
+Markdown file per news post in content/news/. The same data feeds the home
+page, the publication list, the CV, the vCard, the BibTeX file, the news
+feed and the structured data for search engines.
 """
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
+import markdown
 import segno
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
@@ -30,6 +32,7 @@ from markupsafe import Markup
 
 ROOT = Path(__file__).resolve().parent
 CONTENT = ROOT / "content"
+NEWS = CONTENT / "news"
 TEMPLATES = ROOT / "templates"
 STATIC = ROOT / "static"
 OUT = ROOT / "_site"
@@ -260,6 +263,90 @@ def timeline(pubs):
             "first": first, "last": last, "colours": colours}
 
 
+# ------------------------------------------------------------------ news ---
+
+def long_date(day: dt.date) -> str:
+    return f"{day.day} {MONTHS[day.month - 1]} {day.year}"
+
+
+def load_news():
+    """Read content/news/*.md: a YAML header between '---' lines, then Markdown."""
+    posts, drafts = [], 0
+    for path in sorted(NEWS.glob("*.md")) if NEWS.exists() else []:
+        where = f"content/news/{path.name}"
+        match = re.match(r"\A---[ \t]*\n(.*?)\n---[ \t]*\n?(.*)\Z", path.read_text(encoding="utf-8"), re.S)
+        if not match:
+            raise ContentError(f"{where}: start the file with a header between two '---' lines "
+                               "(title, date, summary), then write the text.")
+        try:
+            meta = yaml.safe_load(match.group(1)) or {}
+        except yaml.YAMLError as exc:
+            raise ContentError(f"{where}: the header is not valid YAML:\n{exc}") from exc
+        if not isinstance(meta, dict):
+            raise ContentError(f"{where}: the header must be a YAML mapping with title, date and summary fields.")
+        if not meta.get("title"):
+            raise ContentError(f"{where}: the header needs a 'title'.")
+        day = meta.get("date")
+        if isinstance(day, dt.datetime):
+            day = day.date()
+        if not isinstance(day, dt.date):
+            raise ContentError(f"{where}: the header needs a 'date' written as YYYY-MM-DD (no quotes).")
+        if meta.get("draft"):
+            drafts += 1
+            continue
+        slug = slugify(re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)) or slugify(str(meta["title"]))
+        if not slug:
+            raise ContentError(f"{where}: the filename or title must contain letters a-z or digits to form a news address.")
+        posts.append({
+            "title": str(meta["title"]),
+            "summary": str(meta.get("summary") or "").strip(),
+            "date": day,
+            "date_long": long_date(day),
+            "date_short": f"{day.day} {MONTHS[day.month - 1]}",
+            "slug": slug,
+            "path": f"/news/{slug}/",
+            "html": Markup(markdown.markdown(match.group(2), output_format="html")),
+        })
+    posts.sort(key=lambda post: (post["date"], post["slug"]), reverse=True)
+    seen = set()
+    for post in posts:
+        if post["slug"] in seen:
+            raise ContentError(f"content/news: two posts would share the address {post['path']}. Rename one file.")
+        seen.add(post["slug"])
+    for i, post in enumerate(posts):
+        post["newer"] = posts[i - 1] if i > 0 else None
+        post["older"] = posts[i + 1] if i + 1 < len(posts) else None
+    return posts, drafts
+
+
+def atom_feed(site, profile, posts) -> str:
+    def esc(text):
+        return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    stamp = lambda day: f"{day.isoformat()}T00:00:00Z"  # noqa: E731
+    updated = stamp(posts[0]["date"]) if posts else stamp(dt.date.today())
+    entries = "".join(
+        "  <entry>\n"
+        f"    <title>{esc(post['title'])}</title>\n"
+        f"    <link href=\"{site['url']}{post['path']}\"/>\n"
+        f"    <id>{site['url']}{post['path']}</id>\n"
+        f"    <updated>{stamp(post['date'])}</updated>\n"
+        + (f"    <summary>{esc(post['summary'])}</summary>\n" if post["summary"] else "")
+        + f"    <content type=\"html\" xml:base=\"{site['url']}{post['path']}\">{esc(post['html'])}</content>\n"
+        "  </entry>\n"
+        for post in posts
+    )
+    return ('<?xml version="1.0" encoding="utf-8"?>\n'
+            '<feed xmlns="http://www.w3.org/2005/Atom">\n'
+            f"  <title>{esc(profile['name'])}, news</title>\n"
+            f"  <link href=\"{site['url']}/news/\"/>\n"
+            f"  <link rel=\"self\" href=\"{site['url']}/news/feed.xml\"/>\n"
+            f"  <id>{site['url']}/news/</id>\n"
+            f"  <updated>{updated}</updated>\n"
+            f"  <author><name>{esc(profile['name'])}</name></author>\n"
+            f"{entries}</feed>\n")
+
+
 # ------------------------------------------------------- derived outputs ---
 
 def vcard(profile, site) -> str:
@@ -373,6 +460,9 @@ def build() -> list[str]:
     if drafts:
         notes.append(f"{drafts} draft publication(s) are hidden. Remove 'draft: true' to publish them.")
     plot = timeline(pubs)
+    news, news_drafts = load_news()
+    if news_drafts:
+        notes.append(f"{news_drafts} draft news post(s) are hidden. Remove 'draft: true' to publish them.")
     for pub in pubs:
         pub["colour"] = plot["colours"][pub["year"]]
 
@@ -410,6 +500,11 @@ def build() -> list[str]:
         "activities": activities,
         "pubs": pubs,
         "selected": [p for p in pubs if p.get("selected")],
+        "news": news,
+        "news_years": [
+            {"year": year, "posts": [post for post in news if post["date"].year == year]}
+            for year in sorted({post["date"].year for post in news}, reverse=True)
+        ],
         "years": years,
         "by_type": by_type,
         "pub_types": [{"type": g["type"], "label": g["chip"], "count": len(g["pubs"])} for g in by_type],
@@ -439,6 +534,7 @@ def build() -> list[str]:
         "index.html": ("index.html", "/"),
         "publications.html": ("publications/index.html", "/publications/"),
         "cv.html": ("cv/index.html", "/cv/"),
+        "news.html": ("news/index.html", "/news/"),
         "ai-transparency.html": ("ai-transparency/index.html", "/ai-transparency/"),
         "404.html": ("404.html", "/404.html"),
     }
@@ -447,6 +543,12 @@ def build() -> list[str]:
         destination = OUT / target
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(html, encoding="utf-8")
+    for post in news:
+        html = env.get_template("post.html").render(**context, post=post, path=post["path"])
+        destination = OUT / "news" / post["slug"] / "index.html"
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(html, encoding="utf-8")
+    (OUT / "news" / "feed.xml").write_text(atom_feed(site, profile, news), encoding="utf-8")
 
     reserved = 1 if ai.get("reserve_tdm_rights") else 0
     (OUT / ".well-known").mkdir(exist_ok=True)
@@ -456,10 +558,12 @@ def build() -> list[str]:
     (OUT / "publications.bib").write_text("\n\n".join(p["bibtex"] for p in pubs) + "\n", encoding="utf-8")
     (OUT / "robots.txt").write_text(robots_txt(site), encoding="utf-8")
     (OUT / "sitemap.xml").write_text(
-        sitemap_xml(site, [p for _, p in pages.values() if p != "/404.html"], today), encoding="utf-8")
+        sitemap_xml(site, [p for _, p in pages.values() if p != "/404.html"] + [post["path"] for post in news], today),
+        encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
 
-    print(f"Built {len(pages)} pages and {len(pubs)} publications into {OUT.relative_to(ROOT)}/")
+    print(f"Built {len(pages)} pages, {len(news)} news posts and {len(pubs)} publications "
+          f"into {OUT.relative_to(ROOT)}/")
     return notes
 
 
