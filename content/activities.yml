@@ -32,11 +32,13 @@ teaching:
     level: Bachelor, taught in English
     org: Università eCampus
   - course: Machine Learning and Deep Learning
+    level: Master's degree, taught in Italian
     org: Università eCampus
   - course: Algorithms and Data Structures in Java
-    level: Bachelor
+    level: Bachelor, taught in Italian
+    org: Politecnico di Bari
   - course: MLOps, building machine learning pipelines
-    level: Master
+    level: Short master (Master universitario di I livello)
 
 service:
   - group: Challenges and workshops
@@ -72,13 +74,38 @@ service:
         role: Co-presenter
         when: 2021
 
-# TODO: add a one-line description ("summary"), funder and years where useful.
+# "summary" and "url" are optional.
 projects:
-  - name: Research contract with Natuzzi
-    role: Scientific lead
-  - name: APOLLON
-    role: Local research unit lead
   - name: P+ARTS
     role: Local research unit lead
+    summary: >-
+      Partnership for Artistic Research in Technology and Sustainability.
+      Ten Italian institutions, from art academies and conservatories to
+      universities, working on artistic research that brings together art,
+      technology and sustainability. Funded by the European Union, Next
+      Generation EU, under the Italian PNRR.
+    url: https://partsproject.eu/
+
   - name: New KOCS ERA
     role: Local research unit lead
+    summary: >-
+      The AI-driven evolution of customer operations. An industrial research
+      project led by Konecta Italia to build a cloud platform that uses
+      generative AI and machine learning in contact-centre work, with
+      scientific support from Politecnico di Bari. Co-financed by Regione
+      Puglia through the European Regional Development Fund, 2024 to 2027.
+    url: https://konecta.com/storage/media/1224/new-kocs-era.pdf
+
+  - name: Research contract with Natuzzi
+    role: Scientific lead
+
+  # The project site (https://apollon-project.it/) is not linked on purpose:
+  # in December 2026 its home page carried an injected gambling advert.
+  - name: APOLLON
+    role: Local research unit lead
+    summary: >-
+      Tools to monitor the quality of air, water and soil and to map noise
+      in near real time, with forecasts and measurements sent in by citizens
+      through an app. Piloted in Lecce, Brindisi and Campi Salentina. Funded
+      by Regione Puglia through the European Regional Development Fund,
+      InnoNetwork call.
