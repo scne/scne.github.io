@@ -20,7 +20,7 @@ stages.
 - **Data.** Elliot loads, filters and splits the dataset. It offers 13
   splitting methods and 8 filtering approaches, from a simple temporal split
   to nested k-fold cross-validation.
-- **Models.** It tunes and trains about 50 recommendation algorithms with 51
+- **Models.** It tunes and trains about 50 recommendation algorithms with several
   hyperparameter optimisation strategies, and keeps the best configuration of
   each one.
 - **Evaluation.** It computes 36 metrics that cover accuracy, beyond-accuracy
