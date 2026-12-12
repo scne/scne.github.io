@@ -11,6 +11,12 @@
     <p class="post__meta">
       <time datetime="{{ post.date.isoformat() }}">{{ post.date_long }}</time>
     </p>
+    {% if site.ai.assisted and not site.ai.reviewed_on %}
+    <p class="post__ai">
+      Drafted with AI assistance. Author review is pending.
+      <a href="/ai-transparency/">AI transparency</a>
+    </p>
+    {% endif %}
   </header>
 
   <div class="section section--post">

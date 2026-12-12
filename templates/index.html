@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import pub_item %}
+{% from "macros.html" import pub_item, icon %}
 
 {% block title %}{{ profile.name }}, {{ profile.role }} at {{ profile.affiliation.name }}{% endblock %}
 
@@ -14,16 +14,11 @@
   {% if profile.photo %}
   <img class="intro__photo" src="{{ profile.photo }}" alt="Portrait of {{ profile.name }}" width="96" height="96">
   {% endif %}
-  <p class="intro__role">
-    {{ profile.role }},
-    {% if profile.affiliation.url %}<a href="{{ profile.affiliation.url }}">{{ profile.affiliation.name }}</a>{% else %}{{ profile.affiliation.name }}{% endif %}
-  </p>
-  <ul class="linkrow" aria-label="Contact and profiles">
-    <li><a href="mailto:{{ profile.email }}">{{ profile.email }}</a></li>
+  <ul class="iconrow" aria-label="Contact and profiles">
+    <li><a href="mailto:{{ profile.email }}" aria-label="Email {{ profile.email }}" title="Email">{{ icon("email") }}</a></li>
     {% for link in profile.links %}
-    <li><a href="{{ link.url }}" rel="me">{{ link.label }}</a></li>
+    <li><a href="{{ link.url }}" rel="me" aria-label="{{ link.label }}" title="{{ link.label }}">{{ icon(link.id) }}</a></li>
     {% endfor %}
-    <li><a href="/{{ vcard_file }}" download>Save contact</a></li>
   </ul>
 </header>
 

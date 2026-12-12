@@ -86,8 +86,9 @@ What is already in place:
 
 - **No AI system faces the visitor.** No chatbot or recommender, so the duty
   to announce an AI interaction (Art. 50(1)) does not arise.
-- **AI assistance is disclosed** in the footer of every page and on
-  `/ai-transparency/`. The wording follows `ai.reviewed_on` in
+- **AI assistance is disclosed** in the footer of every page, under the
+  title of each news post, and on `/ai-transparency/`. The wording follows
+  `ai.reviewed_on` in
   `content/site.yml`: until you set a date it says "author review pending";
   after that it states that you reviewed the content and hold editorial
   responsibility, which is the condition under which AI-drafted text needs no
