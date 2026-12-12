@@ -38,14 +38,12 @@
 {# Small icons for the contact links.
 
    By default these are plain, generic line drawings (an envelope, a
-   mortarboard, a page...), not the logos of the services. To show a service's
-   own icon instead, save its file as static/icons/<id>.svg (or .png), where
-   <id> is the link id in content/profile.yml (or "email"). The file is shown
-   exactly as it is, never recoloured or reshaped. An optional
-   static/icons/<id>-dark.svg is used in the dark theme. #}
+   mortarboard, a page...), not the logos of the services. A service's own
+   icon is used instead when its file is in static/icons/ (see the README).
+   Such files are shown exactly as they are. #}
 {% macro icon(id, custom={}) %}
 {% if id in custom %}
-<img class="icon icon--file{{ ' icon--light' if custom[id].dark }}" src="{{ custom[id].src }}" alt="" width="24" height="24">
+<img class="icon icon--file{{ ' icon--light' if custom[id].dark }}{{ ' icon--invert' if custom[id].invert }}" src="{{ custom[id].src }}" alt="" width="24" height="24">
 {% if custom[id].dark %}<img class="icon icon--file icon--dark" src="{{ custom[id].dark }}" alt="" width="24" height="24">{% endif %}
 {% else %}
 <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
