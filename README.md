@@ -41,8 +41,8 @@ summary: One sentence shown in the news list and in the feed.
 The text of the post, in Markdown. Links, lists and images work.
 ```
 
-The post appears on `/news/`, in the feed at `/news/feed.xml`, and the three
-latest ones on the home page. Add `draft: true` to the header to keep a post
+The post appears on `/news/` and in the feed at `/news/feed.xml`. Add
+`draft: true` to the header to keep a post
 off the site until it is ready, for example while you are still checking a
 text that was drafted with AI.
 

@@ -36,28 +36,6 @@
   </div>
 </section>
 
-{% if news %}
-<section class="section" id="news" aria-labelledby="news-h">
-  <h2 id="news-h">News</h2>
-  <div>
-    <ol class="timeline">
-      {% for post in news[:3] %}
-      <li>
-        <p class="timeline__when"><time datetime="{{ post.date.isoformat() }}">{{ post.date_long }}</time></p>
-        <div>
-          <h3 class="timeline__what"><a href="{{ post.path }}">{{ post.title }}</a></h3>
-          {% if post.summary %}<p class="timeline__detail">{{ post.summary }}</p>{% endif %}
-        </div>
-      </li>
-      {% endfor %}
-    </ol>
-    {% if news|length > 3 %}
-    <p class="more"><a href="/news/">All news</a></p>
-    {% endif %}
-  </div>
-</section>
-{% endif %}
-
 <section class="section" id="research" aria-labelledby="research-h">
   <h2 id="research-h">Research interests</h2>
   <dl class="pairs">
