@@ -27,8 +27,8 @@
   <div class="prose">
     {% if site.ai.assisted %}
     <p>
-      The layout, the code and a first draft of the texts were produced with a generative AI assistant,
-      {{ site.ai.tool }}, in {{ site.ai.assisted_on }}.
+      The layout, the code, the icons and a first draft of the texts, news posts included, were produced
+      with a generative AI assistant, {{ site.ai.tool }}, in {{ site.ai.assisted_on }}.
     </p>
     {% if site.ai.reviewed_on %}
     <p>
@@ -57,8 +57,7 @@
     {% else %}
     <p>
       There are no deepfakes here: no AI-generated or AI-edited photo, audio or video of people, places
-      or events. The few graphics on the site, such as the icon and the publication plot, are drawn by
-      code from the publication data.
+      or events.
     </p>
     {% endif %}
   </div>
