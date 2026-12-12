@@ -28,11 +28,19 @@ To add a portrait, put a square image in `static/img/` and set
 `photo: /img/your-file.jpg` in `content/profile.yml`.
 
 The contact links show a plain, generic icon next to each name. To show a
-service's own icon instead, save its SVG file in `static/icons/`, named after
-the link id in `content/profile.yml` (`github.svg`, `linkedin.svg`,
-`orcid.svg`, `scholar.svg`, `dblp.svg`, or `email.svg`). It is picked up
-automatically and tinted with the text colour. Each service publishes its
-icon with its own rules of use, so check those first.
+service's own icon instead, download it from the service and save it in
+`static/icons/`, named after the link id in `content/profile.yml`:
+`github.svg`, `linkedin.svg`, `orcid.svg`, `scholar.svg`, `dblp.svg` or
+`email.svg` (`.png` works too). It is picked up automatically and shown
+exactly as provided, at 24 px, never recoloured or reshaped.
+
+- A dark icon disappears on the dark theme. Add a light version as
+  `<id>-dark.svg` (for example `github-dark.svg`) and the site switches
+  between the two.
+- With ORCID's own icon in place, the link shows your iD number next to it,
+  as the ORCID display guidelines ask.
+- Each service publishes its icon with its own rules of use. Read them before
+  adding a file.
 
 ## Write a news post
 

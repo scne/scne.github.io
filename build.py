@@ -339,6 +339,23 @@ def json_ld(profile, site) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
 
 
+def custom_icons() -> dict:
+    """Icon files the owner added to static/icons/, keyed by link id.
+
+    github.svg (or .png) replaces the built-in icon of the link with id
+    "github". An optional github-dark.svg is shown instead in the dark theme.
+    """
+    found: dict[str, dict] = {}
+    folder = STATIC / "icons"
+    for path in sorted(folder.glob("*")) if folder.exists() else []:
+        if path.suffix.lower() not in (".svg", ".png"):
+            continue
+        dark = path.stem.endswith("-dark")
+        key = path.stem[:-5] if dark else path.stem
+        found.setdefault(key, {"src": None, "dark": None})["dark" if dark else "src"] = f"/icons/{path.name}"
+    return {key: files for key, files in found.items() if files["src"]}
+
+
 def robots_txt(site) -> str:
     ai = site["ai"]
     lines = ["User-agent: *", "Allow: /", ""]
@@ -440,8 +457,7 @@ def build() -> list[str]:
         "pubs": pubs,
         "selected": [p for p in pubs if p.get("selected")],
         "news": news,
-        # ids that have their own icon file in static/icons/ (see templates/macros.html)
-        "custom_icons": sorted(p.stem for p in (STATIC / "icons").glob("*.svg")),
+        "custom_icons": custom_icons(),
         "news_years": [
             {"year": year, "posts": [post for post in news if post["date"].year == year]}
             for year in sorted({post["date"].year for post in news}, reverse=True)

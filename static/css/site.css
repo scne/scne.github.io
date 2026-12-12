@@ -134,7 +134,14 @@ html:not(.js) .js-only { display: none; }
 .iconrow a:hover { color: var(--ink); }
 .iconrow a:hover span { text-decoration: underline; text-underline-offset: 0.18em; }
 .icon { flex: none; display: block; width: 1.25rem; height: 1.25rem; }
-.icon--file { background: currentColor; -webkit-mask: var(--src) center / contain no-repeat; mask: var(--src) center / contain no-repeat; }
+.icon--file { width: 1.5rem; height: 1.5rem; object-fit: contain; }
+.icon--dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .icon--light { display: none; }
+  :root:not([data-theme="light"]) .icon--dark { display: block; }
+}
+:root[data-theme="dark"] .icon--light { display: none; }
+:root[data-theme="dark"] .icon--dark { display: block; }
 .linkrow { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; margin-top: 0.6rem; font-family: var(--sans); font-size: 1.0625rem; font-variant-numeric: lining-nums; }
 
 .page-head { padding-block: 1.5rem 2rem; }

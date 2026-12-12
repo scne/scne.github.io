@@ -39,12 +39,14 @@
 
    By default these are plain, generic line drawings (an envelope, a
    mortarboard, a page...), not the logos of the services. To show a service's
-   own icon instead, save its SVG file as static/icons/<id>.svg, where <id> is
-   the link id in content/profile.yml (or "email"). The file is then used
-   automatically, tinted with the text colour so it works in both themes. #}
-{% macro icon(id, custom=[]) %}
+   own icon instead, save its file as static/icons/<id>.svg (or .png), where
+   <id> is the link id in content/profile.yml (or "email"). The file is shown
+   exactly as it is, never recoloured or reshaped. An optional
+   static/icons/<id>-dark.svg is used in the dark theme. #}
+{% macro icon(id, custom={}) %}
 {% if id in custom %}
-<span class="icon icon--file" style="--src: url('/icons/{{ id }}.svg')" aria-hidden="true"></span>
+<img class="icon icon--file{{ ' icon--light' if custom[id].dark }}" src="{{ custom[id].src }}" alt="" width="24" height="24">
+{% if custom[id].dark %}<img class="icon icon--file icon--dark" src="{{ custom[id].dark }}" alt="" width="24" height="24">{% endif %}
 {% else %}
 <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
   {% if id == "email" %}
@@ -66,12 +68,14 @@
 {% endif %}
 {% endmacro %}
 
-{# Email and profile links, each with its icon and its name. #}
-{% macro contact_links(profile, custom=[], email_label="Email") %}
+{# Email and profile links, each with its icon and its name. When the ORCID
+   link uses ORCID's own icon, the iD itself is shown as the label, which is
+   the "compact" format of the ORCID display guidelines. #}
+{% macro contact_links(profile, custom={}, email_label="Email") %}
 <ul class="iconrow">
   <li><a href="mailto:{{ profile.email }}">{{ icon("email", custom) }}<span>{{ email_label }}</span></a></li>
   {% for link in profile.links %}
-  <li><a href="{{ link.url }}" rel="me">{{ icon(link.id, custom) }}<span>{{ link.label }}</span></a></li>
+  <li><a href="{{ link.url }}" rel="me">{{ icon(link.id, custom) }}<span>{% if link.id == "orcid" and "orcid" in custom and profile.orcid %}{{ profile.orcid }}{% else %}{{ link.label }}{% endif %}</span></a></li>
   {% endfor %}
 </ul>
 {% endmacro %}
