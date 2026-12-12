@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import pub_item, icon %}
+{% from "macros.html" import pub_item, contact_links %}
 
 {% block title %}{{ profile.name }}, {{ profile.role }} at {{ profile.affiliation.name }}{% endblock %}
 
@@ -14,12 +14,7 @@
   {% if profile.photo %}
   <img class="intro__photo" src="{{ profile.photo }}" alt="Portrait of {{ profile.name }}" width="96" height="96">
   {% endif %}
-  <ul class="iconrow" aria-label="Contact and profiles">
-    <li><a href="mailto:{{ profile.email }}" aria-label="Email {{ profile.email }}" title="Email">{{ icon("email") }}</a></li>
-    {% for link in profile.links %}
-    <li><a href="{{ link.url }}" rel="me" aria-label="{{ link.label }}" title="{{ link.label }}">{{ icon(link.id) }}</a></li>
-    {% endfor %}
-  </ul>
+  {{ contact_links(profile, custom_icons) }}
 </header>
 
 <section class="section" id="about" aria-labelledby="about-h">
@@ -182,16 +177,6 @@
 
 <section class="section" id="contact" aria-labelledby="contact-h">
   <h2 id="contact-h">Contact</h2>
-  <div class="prose">
-    <p>
-      The quickest way to reach me is email:
-      <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>.
-    </p>
-    <ul class="inline">
-      {% for link in profile.links %}
-      <li><a href="{{ link.url }}">{{ link.label }}</a></li>
-      {% endfor %}
-    </ul>
-  </div>
+  {{ contact_links(profile, custom_icons, profile.email) }}
 </section>
 {% endblock %}
