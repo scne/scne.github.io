@@ -440,6 +440,8 @@ def build() -> list[str]:
         "pubs": pubs,
         "selected": [p for p in pubs if p.get("selected")],
         "news": news,
+        # ids that have their own icon file in static/icons/ (see templates/macros.html)
+        "custom_icons": sorted(p.stem for p in (STATIC / "icons").glob("*.svg")),
         "news_years": [
             {"year": year, "posts": [post for post in news if post["date"].year == year]}
             for year in sorted({post["date"].year for post in news}, reverse=True)

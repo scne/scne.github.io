@@ -27,6 +27,13 @@ places where a detail is still missing.
 To add a portrait, put a square image in `static/img/` and set
 `photo: /img/your-file.jpg` in `content/profile.yml`.
 
+The contact links show a plain, generic icon next to each name. To show a
+service's own icon instead, save its SVG file in `static/icons/`, named after
+the link id in `content/profile.yml` (`github.svg`, `linkedin.svg`,
+`orcid.svg`, `scholar.svg`, `dblp.svg`, or `email.svg`). It is picked up
+automatically and tinted with the text colour. Each service publishes its
+icon with its own rules of use, so check those first.
+
 ## Write a news post
 
 Add a Markdown file to `content/news/`, named `YYYY-MM-DD-short-title.md`:
