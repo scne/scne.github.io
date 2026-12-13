@@ -22,6 +22,7 @@ import re
 import shutil
 import sys
 import unicodedata
+import urllib.parse
 from pathlib import Path
 
 import markdown
@@ -339,21 +340,63 @@ def json_ld(profile, site) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
 
 
-def custom_icons() -> dict:
+# Words that tell which service an icon file in static/icons/ belongs to, so
+# that files can keep the names they were downloaded with.
+ICON_WORDS = {
+    "github": ("github",),
+    "linkedin": ("linkedin", "inbug", "in-bug"),
+    "orcid": ("orcid",),
+    "scholar": ("scholar",),
+    "dblp": ("dblp",),
+    "email": ("email", "mail"),
+}
+ICON_DARK_WORDS = ("white", "dark")       # a version meant for dark backgrounds
+ICON_SKIP_WORDS = ("lockup", "wordmark")  # logo plus name: too wide for an icon
+
+
+def custom_icons(link_ids, notes: list[str]) -> dict:
     """Icon files the owner added to static/icons/, keyed by link id.
 
-    github.svg (or .png) replaces the built-in icon of the link with id
-    "github". An optional github-dark.svg is shown instead in the dark theme.
+    A file is matched to a link by its name: either exactly "<id>.svg" (or
+    "<id>-dark.svg" for the dark theme), or any name containing one of the
+    words above, e.g. "GitHub_Invertocat_White.svg". Files are shown as they
+    are. A one-colour SVG with no dark version is inverted in the dark theme.
     """
-    found: dict[str, dict] = {}
     folder = STATIC / "icons"
-    for path in sorted(folder.glob("*")) if folder.exists() else []:
-        if path.suffix.lower() not in (".svg", ".png"):
+    ids = list(dict.fromkeys(["email", *link_ids]))
+    candidates: dict[tuple[str, str], list] = {}
+    for path in sorted(folder.iterdir()) if folder.exists() else []:
+        stem, suffix = path.stem.lower(), path.suffix.lower()
+        if suffix not in (".svg", ".png") or any(word in stem for word in ICON_SKIP_WORDS):
             continue
-        dark = path.stem.endswith("-dark")
-        key = path.stem[:-5] if dark else path.stem
-        found.setdefault(key, {"src": None, "dark": None})["dark" if dark else "src"] = f"/icons/{path.name}"
-    return {key: files for key, files in found.items() if files["src"]}
+        exact = next((i for i in ids if stem in (i, f"{i}-dark")), None)
+        key = exact or next(
+            (i for i in ids if any(word in stem for word in ICON_WORDS.get(i, (i,)))), None)
+        if not key:
+            notes.append(f"static/icons/{path.name} does not match any link and is not used.")
+            continue
+        dark = stem.endswith("-dark") if exact else any(word in stem for word in ICON_DARK_WORDS)
+        rank = (not exact, "clearspace" in stem, suffix != ".svg", path.name)
+        candidates.setdefault((key, "dark" if dark else "src"), []).append((rank, path))
+
+    icons: dict[str, dict] = {}
+    for (key, variant), found in candidates.items():
+        found.sort()
+        chosen = found[0][1]
+        icons.setdefault(key, {"src": None, "dark": None, "invert": False})[variant] = (
+            "/icons/" + urllib.parse.quote(chosen.name))
+        if len(found) > 1:
+            notes.append(f"static/icons: several files fit '{key}'; using {chosen.name}.")
+    for key in [k for k, files in icons.items() if not files["src"]]:
+        notes.append(f"static/icons: '{key}' has only a dark-theme icon; add a regular variant. Using the generic icon.")
+        del icons[key]
+    for key, files in icons.items():
+        if files["dark"] or not files["src"].lower().endswith(".svg"):
+            continue
+        text = (folder / urllib.parse.unquote(files["src"].rsplit("/", 1)[1])).read_text(encoding="utf-8", errors="ignore")
+        colours = {c.lower() for c in re.findall(r"#[0-9a-fA-F]{3,8}\b", text)} - {"#000", "#000000"}
+        files["invert"] = not colours and "rgb(" not in text and "url(#" not in text
+    return icons
 
 
 def robots_txt(site) -> str:
@@ -457,7 +500,7 @@ def build() -> list[str]:
         "pubs": pubs,
         "selected": [p for p in pubs if p.get("selected")],
         "news": news,
-        "custom_icons": custom_icons(),
+        "custom_icons": custom_icons([link["id"] for link in profile["links"]], notes),
         "news_years": [
             {"year": year, "posts": [post for post in news if post["date"].year == year]}
             for year in sorted({post["date"].year for post in news}, reverse=True)
@@ -485,7 +528,7 @@ def build() -> list[str]:
 
     if OUT.exists():
         shutil.rmtree(OUT)
-    shutil.copytree(STATIC, OUT)
+    shutil.copytree(STATIC, OUT, ignore=shutil.ignore_patterns(".gitkeep"))
 
     pages = {
         "index.html": ("index.html", "/"),

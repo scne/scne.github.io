@@ -139,9 +139,11 @@ html:not(.js) .js-only { display: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .icon--light { display: none; }
   :root:not([data-theme="light"]) .icon--dark { display: block; }
+  :root:not([data-theme="light"]) .icon--invert { filter: invert(1); }
 }
 :root[data-theme="dark"] .icon--light { display: none; }
 :root[data-theme="dark"] .icon--dark { display: block; }
+:root[data-theme="dark"] .icon--invert { filter: invert(1); }
 .linkrow { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; margin-top: 0.6rem; font-family: var(--sans); font-size: 1.0625rem; font-variant-numeric: lining-nums; }
 
 .page-head { padding-block: 1.5rem 2rem; }
