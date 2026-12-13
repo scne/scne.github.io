@@ -388,8 +388,8 @@ def custom_icons(link_ids, notes: list[str]) -> dict:
         if len(found) > 1:
             notes.append(f"static/icons: several files fit '{key}'; using {chosen.name}.")
     for key in [k for k, files in icons.items() if not files["src"]]:
-        # only a version for dark backgrounds was provided: use it everywhere
-        icons[key]["src"], icons[key]["dark"] = icons[key]["dark"], None
+        notes.append(f"static/icons: '{key}' has only a dark-theme icon; add a regular variant. Using the generic icon.")
+        del icons[key]
     for key, files in icons.items():
         if files["dark"] or not files["src"].lower().endswith(".svg"):
             continue
