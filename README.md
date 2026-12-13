@@ -40,6 +40,9 @@ they are. SVG and PNG are accepted. Files are shown exactly as provided, at
   is inverted there, so it stays visible.
 - **ORCID.** With ORCID's own icon in place, the link shows your iD number
   next to it, as the ORCID display guidelines ask.
+- **Email.** `email.svg` is an envelope drawn for this site, not taken from an
+  icon set. To use another one, replace it with a file that has `mail` in its
+  name.
 - **Rules of use.** Each service publishes its icon with its own rules. Read
   them before adding a file. Files with `lockup` in the name (a logo with the
   name beside it) are ignored, because they are too wide for an icon.
