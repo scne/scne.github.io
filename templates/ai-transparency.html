@@ -27,8 +27,15 @@
   <div class="prose">
     {% if site.ai.assisted %}
     <p>
-      The layout, the code, the icons and a first draft of the texts, news posts included, were produced
+      {% set service_logos = custom_icons | reject("equalto", "email") | list %}
+      The layout, the code and a first draft of the texts, news posts included, were produced
       with a generative AI assistant, {{ site.ai.tool }}, in {{ site.ai.assisted_on }}.
+      {% if service_logos %}
+      The same assistant drew the email icon and the browser tab icon. The other icons in the contact
+      links are the logos of those services.
+      {% else %}
+      The same assistant drew the icons.
+      {% endif %}
     </p>
     {% if site.ai.reviewed_on %}
     <p>

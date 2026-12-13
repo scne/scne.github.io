@@ -31,7 +31,7 @@ ai:
   # page. Until then the site says "author review pending". Once set, it says
   # the content was reviewed by you and that you hold editorial responsibility.
   # Update it whenever AI drafts new text for the site.
-  reviewed_on: null
+  reviewed_on: 2026-12-13
 
   # true if any photo, audio or video on the site is AI-generated or
   # AI-edited (a "deepfake" in the words of the AI Act). Keep false while the
