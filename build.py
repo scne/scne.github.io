@@ -295,7 +295,7 @@ def load_news(zone, notes: list[str]):
             "title": str(meta["title"]),
             "summary": summary,
             # what search engines and link previews show under the title
-            "description": summary or plain_text(first.group(1) if first else body),
+            "description": summary or plain_text(first.group(1) if first else body) or plain_text(body),
             "date": day,
             "date_long": long_date(day),
             "date_short": f"{day.day} {MONTHS[day.month - 1]}",
