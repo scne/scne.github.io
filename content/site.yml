@@ -3,6 +3,8 @@
 
 url: https://scne.github.io
 language: en
+# Time zone for the dates given to search engines and feed readers.
+timezone: Europe/Rome
 description: >-
   Claudio Pomo, Associate Professor at Università eCampus. Research on
   recommender systems: reproducible evaluation, graph and multimodal models,

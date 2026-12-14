@@ -3,7 +3,11 @@
 
 {% block title %}{{ profile.name }}, {{ profile.role }} at {{ profile.affiliation.name }}{% endblock %}
 
+{% block og_type %}profile{% endblock %}
+
 {% block head %}
+  <meta property="profile:first_name" content="{{ profile.given_name }}">
+  <meta property="profile:last_name" content="{{ profile.family_name }}">
   <script type="application/ld+json">
 {{ json_ld }}
   </script>
