@@ -57,7 +57,7 @@ Add a Markdown file to `content/news/`, named `YYYY-MM-DD-short-title.md`:
 ---
 title: Paper accepted at RecSys
 date: 2027-07-01
-summary: One sentence shown in the news list and in the feed.
+summary: One or two sentences that say what the post is about.
 ---
 
 The text of the post, in Markdown. Links, lists and images work.
@@ -67,6 +67,32 @@ The post appears on `/news/` and in the feed at `/news/feed.xml`. Add
 `draft: true` to the header to keep a post
 off the site until it is ready, for example while you are still checking a
 text that was drafted with AI.
+
+### What search engines get
+
+Each post page carries its own metadata, built from the header. There is
+nothing to fill in besides `title`, `date` and `summary`.
+
+- **Summary.** It is shown in the news list and the feed, and it is also the
+  description that search engines and link previews show under the title.
+  Write it for someone who has not seen the post, and keep it under about 150
+  characters. The build warns when it is missing or very long.
+- **Updated.** When you change a post in a way that matters, add
+  `updated: 2027-07-10` to the header. The page then shows both dates, and
+  search engines and feed readers are told the post changed.
+- **Structured data.** The page describes itself as a blog post (schema.org
+  `BlogPosting`) with headline, description, dates and you as the author. A
+  paper that the post links to by DOI and that is in
+  `content/publications.yml` is listed as a citation.
+- **Sitemap.** `/sitemap.xml` gives each post the date of its last change.
+  Other pages get no date, because a date that moves at every build is
+  ignored.
+- **Time zone.** Dates are given with the time zone set in
+  `content/site.yml` (`timezone`).
+
+To check a page after it is published, paste its address into Google's Rich
+Results Test. To have Google read the sitemap, add the site in Google Search
+Console and submit `sitemap.xml` there.
 
 ## Preview on your computer
 

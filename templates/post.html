@@ -1,15 +1,28 @@
 {% extends "base.html" %}
 
 {% block title %}{{ post.title }}, {{ profile.name }}{% endblock %}
-{% block description %}{{ post.summary or site.description }}{% endblock %}
+{% block description %}{{ post.description }}{% endblock %}
 {% block og_type %}article{% endblock %}
+{% block og_title %}{{ post.title }}{% endblock %}
+
+{% block head %}
+  <meta property="article:published_time" content="{{ post.published_stamp }}">
+  <meta property="article:modified_time" content="{{ post.modified_stamp }}">
+  <meta property="article:author" content="{{ site.url }}/">
+  {% for block in post.json_ld %}
+  <script type="application/ld+json">
+{{ block }}
+  </script>
+  {% endfor %}
+{% endblock %}
 
 {% block main %}
 <article>
   <header class="page-head page-head--post">
     <h1>{{ post.title }}</h1>
     <p class="post__meta">
-      <time datetime="{{ post.date.isoformat() }}">{{ post.date_long }}</time>
+      <time datetime="{{ post.date.isoformat() }}">{{ post.date_long }}</time>{% if post.updated %}, updated
+      <time datetime="{{ post.updated.isoformat() }}">{{ post.updated_long }}</time>{% endif %}
     </p>
     {% if site.ai.assisted and not site.ai.reviewed_on %}
     <p class="post__ai">

@@ -1,3 +1,5 @@
 Jinja2>=3.1,<4
 Markdown>=3.5,<4
 PyYAML>=6,<7
+# time zone data, so that the build gives the same dates on every system
+tzdata>=2024.1

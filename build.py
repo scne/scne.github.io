@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import html as html_lib
 import json
 import re
 import shutil
@@ -24,6 +25,7 @@ import sys
 import unicodedata
 import urllib.parse
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import markdown
 import yaml
@@ -218,7 +220,30 @@ def long_date(day: dt.date) -> str:
     return f"{day.day} {MONTHS[day.month - 1]} {day.year}"
 
 
-def load_news():
+def site_zone(site) -> ZoneInfo:
+    """The time zone for dates in metadata (site.yml: timezone)."""
+    name = str(site.get("timezone") or "UTC")
+    try:
+        return ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        raise ContentError(f"site.yml: timezone '{name}' is not known. Use a name such as Europe/Rome.") from exc
+
+
+def stamp(day: dt.date, zone) -> str:
+    """A day as a full timestamp: the start of that day in the site's time
+    zone, e.g. 2026-12-11T00:00:00+01:00. Search engines ask for the zone."""
+    return dt.datetime.combine(day, dt.time(), tzinfo=zone).isoformat()
+
+
+def plain_text(markup, limit: int = 160) -> str:
+    """The first words of a piece of HTML as plain text, cut at a word."""
+    text = re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", str(markup)))).strip()
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0].rstrip(" ,;:.") + "…"
+
+
+def load_news(zone, notes: list[str]):
     """Read content/news/*.md: a YAML header between '---' lines, then Markdown."""
     posts, drafts = [], 0
     for path in sorted(NEWS.glob("*.md")) if NEWS.exists() else []:
@@ -246,15 +271,43 @@ def load_news():
         slug = slugify(re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)) or slugify(str(meta["title"]))
         if not slug:
             raise ContentError(f"{where}: the filename or title must contain letters a-z or digits to form a news address.")
+        updated = meta.get("updated")
+        if isinstance(updated, dt.datetime):
+            updated = updated.date()
+        if updated is not None and not isinstance(updated, dt.date):
+            raise ContentError(f"{where}: 'updated' must be a date written as YYYY-MM-DD (no quotes).")
+        if updated and updated < day:
+            raise ContentError(f"{where}: 'updated' is earlier than 'date'.")
+        if updated == day:
+            updated = None
+        body = markdown.markdown(match.group(2), output_format="html")
+        summary = re.sub(r"\s+", " ", str(meta.get("summary") or "")).strip()
+        if not summary:
+            notes.append(f"{where}: add a 'summary' (one or two sentences). Search engines and link "
+                         "previews show it; without it they get the first lines of the post.")
+        elif len(summary) > 200:
+            notes.append(f"{where}: the summary is {len(summary)} characters long. Search results cut "
+                         "long descriptions, so put the point in the first 150.")
+        first = re.search(r"<p>(.*?)</p>", body, re.S)
+        dois = [urllib.parse.unquote(doi).lower()
+                for doi in re.findall(r'href="https?://(?:dx\.)?doi\.org/([^"#?]+)', body)]
         posts.append({
             "title": str(meta["title"]),
-            "summary": str(meta.get("summary") or "").strip(),
+            "summary": summary,
+            # what search engines and link previews show under the title
+            "description": summary or plain_text(first.group(1) if first else body) or plain_text(body),
             "date": day,
             "date_long": long_date(day),
             "date_short": f"{day.day} {MONTHS[day.month - 1]}",
+            "updated": updated,
+            "updated_long": long_date(updated) if updated else None,
+            "changed": updated or day,
+            "published_stamp": stamp(day, zone),
+            "modified_stamp": stamp(updated or day, zone),
+            "dois": list(dict.fromkeys(dois)),
             "slug": slug,
             "path": f"/news/{slug}/",
-            "html": Markup(markdown.markdown(match.group(2), output_format="html")),
+            "html": Markup(body),
         })
     posts.sort(key=lambda post: (post["date"], post["slug"]), reverse=True)
     seen = set()
@@ -268,18 +321,18 @@ def load_news():
     return posts, drafts
 
 
-def atom_feed(site, profile, posts) -> str:
+def atom_feed(site, profile, posts, zone) -> str:
     def esc(text):
         return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
-    stamp = lambda day: f"{day.isoformat()}T00:00:00Z"  # noqa: E731
-    updated = stamp(posts[0]["date"]) if posts else stamp(dt.date.today())
+    updated = stamp(max(post["changed"] for post in posts) if posts else dt.date.today(), zone)
     entries = "".join(
         "  <entry>\n"
         f"    <title>{esc(post['title'])}</title>\n"
         f"    <link href=\"{site['url']}{post['path']}\"/>\n"
         f"    <id>{site['url']}{post['path']}</id>\n"
-        f"    <updated>{stamp(post['date'])}</updated>\n"
+        f"    <published>{post['published_stamp']}</published>\n"
+        f"    <updated>{post['modified_stamp']}</updated>\n"
         + (f"    <summary>{esc(post['summary'])}</summary>\n" if post["summary"] else "")
         + f"    <content type=\"html\" xml:base=\"{site['url']}{post['path']}\">{esc(post['html'])}</content>\n"
         "  </entry>\n"
@@ -317,15 +370,29 @@ def vcard(profile, site) -> str:
     return "\r\n".join(lines) + "\r\n"
 
 
-def json_ld(profile, site) -> str:
-    data = {
-        "@context": "https://schema.org",
+def dump_ld(data) -> Markup:
+    """Structured data (schema.org, JSON-LD) ready for a <script> element."""
+    # "</" must not appear inside a <script> element.
+    return Markup(json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/"))
+
+
+def author_ld(profile, site) -> dict:
+    """The author as news pages name him. The @id is the same on every page,
+    so search engines join the posts to the full profile on the home page."""
+    return {
         "@type": "Person",
+        "@id": site["url"] + "/#person",
         "name": profile["name"],
+        "url": site["url"] + "/",
+    }
+
+
+def home_ld(profile, site) -> dict:
+    person = author_ld(profile, site) | {
         "givenName": profile["given_name"],
         "familyName": profile["family_name"],
+        "description": re.sub(r"\s+", " ", site["description"]).strip(),
         "jobTitle": profile["role"],
-        "url": site["url"] + "/",
         "affiliation": {
             "@type": "CollegeOrUniversity",
             "name": profile["affiliation"]["name"],
@@ -335,9 +402,76 @@ def json_ld(profile, site) -> str:
         "knowsAbout": [i["name"] for i in profile.get("interests", [])],
     }
     if profile.get("orcid"):
-        data["identifier"] = f"https://orcid.org/{profile['orcid']}"
-    # "</" must not appear inside a <script> element.
-    return json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
+        person["identifier"] = f"https://orcid.org/{profile['orcid']}"
+    return {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": site["url"] + "/",
+        "inLanguage": site["language"],
+        "mainEntity": person,
+    }
+
+
+def blog_ref(profile, site) -> dict:
+    return {
+        "@type": "Blog",
+        "@id": site["url"] + "/news/#blog",
+        "name": f"News, {profile['name']}",
+        "url": site["url"] + "/news/",
+    }
+
+
+def news_ld(posts, profile, site, description) -> dict:
+    author = author_ld(profile, site)
+    return {"@context": "https://schema.org"} | blog_ref(profile, site) | {
+        "description": description,
+        "inLanguage": site["language"],
+        "author": author,
+        "blogPost": [{
+            "@type": "BlogPosting",
+            "headline": post["title"],
+            "url": site["url"] + post["path"],
+            "datePublished": post["published_stamp"],
+            "dateModified": post["modified_stamp"],
+            "author": {"@id": author["@id"]},
+        } for post in posts],
+    }
+
+
+def post_ld(post, profile, site, by_doi) -> list[dict]:
+    url = site["url"] + post["path"]
+    article = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "@id": url + "#post",
+        "url": url,
+        "mainEntityOfPage": url,
+        "headline": post["title"],
+        "description": post["description"],
+        "datePublished": post["published_stamp"],
+        "dateModified": post["modified_stamp"],
+        "inLanguage": site["language"],
+        "author": author_ld(profile, site),
+        "isPartOf": blog_ref(profile, site),
+    }
+    # Papers from the publication list that the post links to by DOI.
+    cited = [by_doi[doi] for doi in post["dois"] if doi in by_doi]
+    if cited:
+        article["citation"] = [
+            {"@type": "ScholarlyArticle", "name": pub["title"], "url": f"https://doi.org/{pub['doi']}"}
+            for pub in cited
+        ]
+    trail = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": profile["name"], "item": site["url"] + "/"},
+            {"@type": "ListItem", "position": 2, "name": "News", "item": site["url"] + "/news/"},
+            {"@type": "ListItem", "position": 3, "name": post["title"]},
+        ],
+    }
+    # Two separate blocks: every parser reads them, not all read "@graph".
+    return [article, trail]
 
 
 # Words that tell which service an icon file in static/icons/ belongs to, so
@@ -411,9 +545,15 @@ def robots_txt(site) -> str:
     return "\n".join(lines) + "\n"
 
 
-def sitemap_xml(site, paths, today) -> str:
+def sitemap_xml(site, entries) -> str:
+    """entries: (path, day of the last real change, or None when it is not
+    known). A date that moves at every build teaches search engines to ignore
+    all of them, so a page gets one only where the content says when it changed."""
     urls = "\n".join(
-        f"  <url><loc>{site['url']}{p}</loc><lastmod>{today.isoformat()}</lastmod></url>" for p in paths
+        f"  <url><loc>{site['url']}{path}</loc>"
+        + (f"<lastmod>{changed.isoformat()}</lastmod>" if changed else "")
+        + "</url>"
+        for path, changed in entries
     )
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -461,11 +601,15 @@ def build() -> list[str]:
     pubs, drafts = prepare_publications(load("publications.yml"), profile["name"])
     if drafts:
         notes.append(f"{drafts} draft publication(s) are hidden. Remove 'draft: true' to publish them.")
-    news, news_drafts = load_news()
+    zone = site_zone(site)
+    news, news_drafts = load_news(zone, notes)
     if news_drafts:
         notes.append(f"{news_drafts} draft news post(s) are hidden. Remove 'draft: true' to publish them.")
+    news_description = f"News from {profile['name']}: papers, software and events."
 
     by_doi = {p["doi"].lower(): p for p in pubs if p["doi"]}
+    for post in news:
+        post["json_ld"] = [dump_ld(block) for block in post_ld(post, profile, site, by_doi)]
     for tool in activities.get("software", []):
         tool["paper_pub"] = by_doi.get(str(tool.get("paper", "")).lower())
 
@@ -510,7 +654,9 @@ def build() -> list[str]:
         "pub_types": [{"type": g["type"], "label": g["chip"], "count": len(g["pubs"])} for g in by_type],
         "first_year": min(p["year"] for p in pubs),
         "last_year": max(p["year"] for p in pubs),
-        "json_ld": Markup(json_ld(profile, site)),
+        "json_ld": dump_ld(home_ld(profile, site)),
+        "news_ld": dump_ld(news_ld(news, profile, site, news_description)),
+        "news_description": news_description,
         "today": today,
         "today_long": f"{today.day} {MONTHS[today.month - 1]} {today.year}",
         "reviewed_long": f"{reviewed.day} {MONTHS[reviewed.month - 1]} {reviewed.year}" if reviewed else None,
@@ -548,7 +694,7 @@ def build() -> list[str]:
         destination = OUT / "news" / post["slug"] / "index.html"
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(html, encoding="utf-8")
-    (OUT / "news" / "feed.xml").write_text(atom_feed(site, profile, news), encoding="utf-8")
+    (OUT / "news" / "feed.xml").write_text(atom_feed(site, profile, news, zone), encoding="utf-8")
 
     reserved = 1 if ai.get("reserve_tdm_rights") else 0
     (OUT / ".well-known").mkdir(exist_ok=True)
@@ -557,8 +703,11 @@ def build() -> list[str]:
     (OUT / context["vcard_file"]).write_text(vcard(profile, site), encoding="utf-8", newline="")
     (OUT / "publications.bib").write_text("\n\n".join(p["bibtex"] for p in pubs) + "\n", encoding="utf-8")
     (OUT / "robots.txt").write_text(robots_txt(site), encoding="utf-8")
+    latest_news = max((post["changed"] for post in news), default=None)
     (OUT / "sitemap.xml").write_text(
-        sitemap_xml(site, [p for _, p in pages.values() if p != "/404.html"] + [post["path"] for post in news], today),
+        sitemap_xml(site,
+                    [(p, latest_news if p == "/news/" else None) for _, p in pages.values() if p != "/404.html"]
+                    + [(post["path"], post["changed"]) for post in news]),
         encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
 

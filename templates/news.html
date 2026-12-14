@@ -1,7 +1,15 @@
 {% extends "base.html" %}
 
 {% block title %}News, {{ profile.name }}{% endblock %}
-{% block description %}News from {{ profile.name }}: papers, software and events.{% endblock %}
+{% block description %}{{ news_description }}{% endblock %}
+
+{% block head %}
+  {% if news %}
+  <script type="application/ld+json">
+{{ news_ld }}
+  </script>
+  {% endif %}
+{% endblock %}
 
 {% block main %}
 <header class="page-head">
